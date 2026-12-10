@@ -116,7 +116,6 @@ function show(p,center=false,keepTab=false){
  button(a,'Отметить посещение',()=>visitForm(p),'primary');
  button(a,selected.includes(p.id)?'✓ В маршруте':'＋ В маршрут',()=>toggle(p));
  if(center&&valid(p))map.setView([p.latitude,p.longitude],16);
- if(tab==='map'&&valid(p)){const pt=map.latLngToContainerPoint([p.latitude,p.longitude]);const maxY=map.getSize().y-el.offsetHeight-45;if(pt.y>maxY)map.panBy([0,pt.y-Math.max(80,maxY)],{animate:false});}
 }
 let accessCode='',sessionToken='',saving=false;
 try{sessionToken=localStorage.getItem('mda_volunteer_session_v1')||''}catch(e){}
