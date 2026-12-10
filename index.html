@@ -214,6 +214,25 @@ body.detailInputFocused #detail.visitMode .resolutionFields{
   box-shadow:0 4px 22px #0003!important;
 }
 
+
+/* v29: resolution follow-up row sits immediately under the two state buttons. */
+#detail.visitMode .detailScroll.visitScroll{justify-content:flex-start!important;align-content:flex-start!important;gap:8px!important}
+#detail.visitMode .resolutionFields{
+ position:relative!important;order:3!important;display:flex!important;flex:0 0 88px!important;
+ width:100%!important;height:88px!important;min-height:88px!important;max-height:88px!important;
+ margin:0!important;padding:4px 0!important;overflow:visible!important;visibility:visible!important;
+ opacity:1!important;box-sizing:border-box!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;transform:none!important;
+}
+#detail.visitMode .resolutionFields label{display:block!important;flex:0 0 auto!important;visibility:visible!important;margin:0 0 5px!important;font-size:14px!important;line-height:1.2!important}
+#detail.visitMode .resolutionFields input{
+ display:block!important;position:static!important;visibility:visible!important;opacity:1!important;
+ flex:0 0 42px!important;width:100%!important;height:42px!important;min-height:42px!important;max-height:42px!important;
+ margin:0!important;padding:7px 10px!important;box-sizing:border-box!important;font-size:16px!important;
+ border:1px solid #ccd8d0!important;border-radius:9px!important;background:#fff!important;
+}
+body.detailInputFocused #markerLegend,body.detailInputFocused #locate{display:none!important}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -237,13 +256,14 @@ function syncOverlayLayout(){
   const stageRect=$('stage').getBoundingClientRect();
   const legend=$('markerLegend');
   const compact=window.innerWidth<=390;
-  legend.hidden=(tab==='route');
-  $('locate').hidden=(tab!=='map');
+  const keyboardOpen=document.body.classList.contains('detailInputFocused')||document.body.classList.contains('visitKeyboard');
+  legend.hidden=(tab==='route'||keyboardOpen);
+  $('locate').hidden=(tab!=='map'||keyboardOpen);
   legend.style.top=(stageRect.top+10)+'px';
   legend.style.left=(stageRect.left+(compact?6:10))+'px';
   legend.style.right=(window.innerWidth-stageRect.right+(compact?6:10))+'px';
-  const legendBottom=legend.getBoundingClientRect().bottom;
-  const detailTop=Math.max(0,legendBottom-stageRect.top+8);
+  const legendBottom=keyboardOpen?stageRect.top+2:legend.getBoundingClientRect().bottom;
+  const detailTop=Math.max(0,legendBottom-stageRect.top+(keyboardOpen?2:8));
   $('detail').style.top=detailTop+'px';
   $('detail').style.bottom='10px';
   $('locate').style.top=(legend.offsetHeight+22)+'px';
@@ -255,7 +275,7 @@ window.addEventListener('resize',syncOverlayLayout);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',syncOverlayLayout);
 
 let listSearchValue='';
-function markerCategory(p){const v=history(p)[0];if(!v)return 'noHistory';if(['damaged','missing'].includes(v.status))return 'replacement';if(v.status==='empty')return 'red';const age=days(p);return age<10?'green':age<25?'yellow':'red'}
+function markerCategory(p){if(activeProblem(p))return 'replacement';const v=history(p)[0];if(!v)return 'noHistory';if(v.status==='empty')return 'red';const age=days(p);return age<10?'green':age<25?'yellow':'red'}
 function filteredPharmacies(){return visiblePharmacies().filter(p=>markerFilters[markerCategory(p)])}
 function syncMarkerFilterControls(){document.querySelectorAll('.legend-filter button[data-filter],.legend-filter[data-filter]').forEach(x=>{const key=x.dataset.filter;if(key in markerFilters)x.setAttribute('aria-pressed',String(markerFilters[key]));});}
 function setMarkerFilter(key){if(!(key in markerFilters))return;markerFilters[key]=!markerFilters[key];syncMarkerFilterControls();markers();if(tab==='list')panel();}
@@ -266,7 +286,30 @@ function updateStatus(){$('status').textContent=(cityFilter||'Все город�
 function applyFilters(){current=null;$('detail').hidden=true;updateFilters();updateStatus();markers(true);switchTab(tab);}
 $('cityFilter').onchange=()=>{cityFilter=$('cityFilter').value;districtFilter='';applyFilters()};$('districtFilter').onchange=()=>{districtFilter=$('districtFilter').value;applyFilters()};updateFilters();syncOverlayLayout();
 function text(parent,tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;parent.append(e);return e}function button(parent,s,fn,cls){const b=text(parent,'button',s,cls);b.onclick=fn;return b}function notice(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,4500)}async function get(path){let all=[];for(let offset=0;;offset+=500){const r=await fetch(base+'/rest/v1/'+path+'&limit=500&offset='+offset,{headers:{apikey:key}});if(!r.ok)throw Error('HTTP '+r.status);const rows=await r.json();all.push(...rows);if(rows.length<500)return all;}}
-const history=p=>visits.filter(v=>v.pharmacy_id===p.id);const labels={refilled:'Пополнен',enough:'Визиток достаточно',empty:'Бокс пуст',damaged:'Проблемы с боксом',missing:'Проблемы с боксом'};function days(p){const v=history(p)[0];return v?Math.max(0,Math.floor((Date.now()-Date.parse(v.visited_at))/86400000)):Infinity}function color(p){const v=history(p)[0];if(!v)return '#77838b';if(['damaged','missing'].includes(v.status))return '#111111';if(v.status==='empty')return '#c33';return days(p)<10?'#21854c':days(p)<25?'#bc7500':'#c33'}function state(p){const v=history(p)[0];if(!v)return 'Проверок пока нет';const label=v.status_note==='Проблема решена'?'Проблема решена':(['damaged','missing'].includes(v.status)?(v.status_note||'Проблемы с боксом'):(labels[v.status]||v.status));return label+' · '+days(p)+' дн. назад'}function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p){if(selected.includes(p.id))selected=selected.filter(x=>x!==p.id);else if(selected.length<15&&valid(p))selected.push(p.id);else return notice('Можно выбрать до 15 аптек с координатами');markers();if(tab==='route'||tab==='list')panel();else if(current)show(current)}
+const history=p=>visits.filter(v=>v.pharmacy_id===p.id);
+const labels={refilled:'Пополнен',enough:'Визиток достаточно',empty:'Бокс пуст',damaged:'Проблемы с боксом',missing:'Проблемы с боксом'};
+function activeProblem(p){
+ const rows=history(p);
+ const issue=rows.find(v=>['damaged','missing'].includes(v.status));
+ const resolved=rows.find(v=>v.status_note==='Проблема решена');
+ if(!issue)return null;
+ if(resolved&&Date.parse(resolved.visited_at)>=Date.parse(issue.visited_at))return null;
+ return issue;
+}
+function days(p){const v=history(p)[0];return v?Math.max(0,Math.floor((Date.now()-Date.parse(v.visited_at))/86400000)):Infinity}
+function color(p){
+ if(activeProblem(p))return '#111111';
+ const v=history(p)[0];if(!v)return '#77838b';if(v.status==='empty')return '#c33';
+ return days(p)<10?'#21854c':days(p)<25?'#bc7500':'#c33';
+}
+function state(p){
+ const issue=activeProblem(p);
+ if(issue)return (issue.status_note&&issue.status_note.trim()?issue.status_note.trim():'Проблемы с боксом')+' · проблема не решена';
+ const v=history(p)[0];if(!v)return 'Проверок пока нет';
+ const label=v.status_note==='Проблема решена'?'Проблема решена':(labels[v.status]||v.status);
+ return label+' · '+days(p)+' дн. назад';
+}
+function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p){if(selected.includes(p.id))selected=selected.filter(x=>x!==p.id);else if(selected.length<15&&valid(p))selected.push(p.id);else return notice('Можно выбрать до 15 аптек с координатами');markers();if(tab==='route'||tab==='list')panel();else if(current)show(current)}
 function show(p,center=false,keepTab=false){
  if(!visiblePharmacies().some(x=>x.id===p.id)){
   cityFilter=p.city||'';districtFilter=p.district||'';updateFilters();updateStatus();markers();
@@ -281,9 +324,10 @@ function show(p,center=false,keepTab=false){
  const body=text(el,'div','','detailScroll');
  text(body,'h2',p.address);
  const latestVisit=history(p)[0];
- if(latestVisit&&['damaged','missing'].includes(latestVisit.status)){
+ const unresolvedIssue=activeProblem(p);
+ if(unresolvedIssue){
   const warning=text(body,'div','','boxWarning');
-  text(warning,'strong','⚠ '+(latestVisit.status_note&&latestVisit.status_note.trim()?latestVisit.status_note.trim():'Проблемы с боксом'));
+  text(warning,'strong','⚠ '+(unresolvedIssue.status_note&&unresolvedIssue.status_note.trim()?unresolvedIssue.status_note.trim():'Проблемы с боксом'));
   text(warning,'strong','Проблема решена?');
   const answer=text(warning,'div','','resolveAnswers');
   button(answer,'Да',()=>resolutionForm(p),'resolveYes');
@@ -310,6 +354,7 @@ function syncViewport(){
  if(!focused)viewportBaseline=h;
  const keyboard=focused&&(viewportBaseline-h>80||window.innerHeight-h>80);
  document.body.classList.toggle('detailInputFocused',keyboard);
+ if(typeof syncOverlayLayout==='function')syncOverlayLayout();
 }
 function closeVisitOverlay(){const overlay=$('visitOverlay');if(!overlay.hidden){if(overlay.contains(document.activeElement))document.activeElement.blur();$('stage').append($('detail'));overlay.hidden=true;document.body.classList.remove('visitKeyboard');syncViewport();}}
 syncViewport();window.addEventListener('resize',syncViewport);if(window.visualViewport){visualViewport.addEventListener('resize',syncViewport);visualViewport.addEventListener('scroll',syncViewport);}document.addEventListener('focusin',e=>{if(e.target.matches('#detail input'))document.body.classList.add('detailInputFocused');syncViewport();});document.addEventListener('focusout',e=>{if(e.target.matches('#detail input'))document.body.classList.remove('detailInputFocused');setTimeout(syncViewport,100);});
@@ -429,6 +474,8 @@ function resolutionForm(p){
  button(top,'×',()=>show(p,false,keepTab),'close').setAttribute('aria-label','Закрыть');
 
  const body=text(el,'div','','detailScroll visitScroll');
+ body.style.justifyContent='flex-start';
+ body.style.alignContent='stretch';
  text(body,'h2',p.address);
  text(body,'p','Проблема решена. Что теперь с визитками?','resolutionPrompt');
 
@@ -439,6 +486,7 @@ function resolutionForm(p){
 
  const form=text(body,'div','','visitFormFields resolutionFields');
  form.setAttribute('aria-live','polite');
+ Object.assign(form.style,{display:'flex',flex:'0 0 88px',height:'88px',minHeight:'88px',maxHeight:'88px',width:'100%',boxSizing:'border-box',overflow:'visible',visibility:'visible',opacity:'1',margin:'0',padding:'4px 0',justifyContent:'center',alignSelf:'stretch',order:'3'});
  const placeholder=text(form,'div','Выберите состояние бокса','visitFormPlaceholder');
 
  const footer=text(el,'div','','detailFooter');
@@ -503,9 +551,10 @@ function resolutionForm(p){
    count.min='1';
    count.max='100';
    count.step='1';
-   count.placeholder='Количество';
+   count.placeholder='Количество визиток';
    count.setAttribute('aria-label','Количество визиток');
    count.autocomplete='off';
+   Object.assign(count.style,{display:'block',width:'100%',height:'42px',minHeight:'42px',boxSizing:'border-box',fontSize:'16px',padding:'7px 10px',border:'1px solid #ccd8d0',borderRadius:'9px',margin:'0'});
    form.append(count);
   }else{
    text(form,'div','Визиток нет — будет записан статус «Пуст».','resolutionEmptyNote');
