@@ -67,6 +67,31 @@
 .visitScroll{overflow:auto;min-height:0;overscroll-behavior:contain;padding:12px 16px 4px;flex:1 1 auto}.visitFooter{flex:none;padding:8px 16px 12px;background:white;border-top:1px solid #e4ebe6}.visitFooter button{width:100%}.visitFooter:empty{display:none}.visitScroll .visitChoices{margin:8px 0}.visitScroll .visitChoices button{min-height:52px;font-size:15px;font-weight:600}.visitScroll input{margin:4px 0}.visitScroll .topline h2{font-size:19px}
 @media (pointer:coarse){#visitOverlay{align-items:center;padding:10px}#visitOverlay #detail.editing{width:100%;height:82%;max-height:calc(100% - 20px)}body.visitKeyboard #app{visibility:hidden}body.visitKeyboard #visitOverlay{background:white;padding:0}body.visitKeyboard #visitOverlay #detail.editing{max-width:none;max-height:100%;height:100%;border-radius:0;box-shadow:none}}
 
+
+/* Keep the active text/number field floating above the on-screen keyboard. */
+body.detailInputFocused #detail.visitMode .visitFormFields{
+ position:fixed!important;
+ z-index:2147483000!important;
+ left:12px!important;
+ right:12px!important;
+ bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 8px)!important;
+ margin:0!important;
+ padding:10px 12px!important;
+ background:#fff!important;
+ border:1px solid #d5e0da!important;
+ border-radius:14px!important;
+ box-shadow:0 4px 22px #0003!important;
+}
+body.detailInputFocused #detail.visitMode .visitFormFields label{margin-bottom:5px}
+body.detailInputFocused #detail.visitMode .visitFormFields input{min-height:44px;font-size:16px}
+body.detailInputFocused #detail.visitMode .visitFormPlaceholder{display:none}
+.boxWarning .resolveAnswers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.boxWarning .resolveAnswers button{min-height:36px;padding:7px 10px;font-size:14px;font-weight:700}
+.boxWarning .resolveYes{background:#17664b;color:#fff}
+.boxWarning .resolveNo{background:#fff;color:#a51f27;border:1px solid #d88b8b}
+.resolutionPrompt{font-weight:650;margin:4px 0 8px}
+.resolutionEmptyNote{font-size:13px;color:#60736b;padding:8px 0}
+
 #serviceThanks{position:fixed;z-index:2147483647;top:calc(env(safe-area-inset-top, 0px) + 10px);left:50%;width:calc(100% - 24px);max-width:620px;height:clamp(110px,22vw,200px);box-sizing:border-box;padding:12px 4%;background:#105d46;color:white;border-radius:18px;box-shadow:0 6px 24px #0003;display:flex;align-items:center;justify-content:center;gap:4%;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 30px));transition:transform .45s ease,opacity .45s ease;line-height:1.2}#serviceThanks[hidden]{display:none}#serviceThanks.visible{opacity:1;transform:translate(-50%,0)}#serviceThanks .thanksHands{height:40%;flex:none;display:flex;align-items:center}#serviceThanks .thanksHands img{height:100%;width:auto;display:block}#serviceThanks .thanksCopy{width:74%;min-width:0;container-type:inline-size;text-align:left}#serviceThanks strong{display:block;font-size:8.4cqw;font-weight:700;white-space:nowrap;margin-bottom:1.8cqw}#serviceThanks .thanksMessage{font-size:3.55cqw;font-weight:400;white-space:nowrap}@media(prefers-reduced-motion:reduce){#serviceThanks{transition:opacity .15s}}
 
 #loginScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:#f5f8f6}
@@ -149,12 +174,15 @@ function show(p,center=false,keepTab=false){
  if(latestVisit&&['damaged','missing'].includes(latestVisit.status)){
   const warning=text(body,'div','','boxWarning');
   text(warning,'strong','⚠ '+(latestVisit.status_note&&latestVisit.status_note.trim()?latestVisit.status_note.trim():'Проблемы с боксом'));
-  button(warning,'Проблема решена',()=>resolveProblem(p),'resolveProblem');
+  text(warning,'strong','Проблема решена?');
+  const answer=text(warning,'div','','resolveAnswers');
+  button(answer,'Да',()=>resolutionForm(p),'resolveYes');
+  button(answer,'Нет',()=>{notice('Проблема остаётся активной')},'resolveNo');
  }else{const st=text(body,'p',state(p));st.style.color=color(p)==='#21854c'?'#17664b':color(p)==='#bc7500'?'#9b7000':color(p);st.style.fontWeight='650';}
  for(const s of [p.opening_hours,p.location_note,p.notes])if(s)text(body,'p',s,'muted');
  const d=text(body,'details','');text(d,'summary','История посещений');
  const h=history(p);if(!h.length)text(d,'p','Записей нет','muted');
- for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing'].includes(v.status)||v.status_note==='Проблема решена')?'—':'+'+v.cards_added,'historyCount');text(r,'span',v.status_note || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
+ for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing','resolved'].includes(v.status))?'—':'+'+v.cards_added,'historyCount');text(r,'span',v.status_note || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
  const footer=text(el,'div','','detailFooter');const a=text(footer,'div','','actions');
  button(a,'Отметить посещение',()=>visitForm(p),'primary');
  button(a,selected.includes(p.id)?'✓ В маршруте':'＋ В маршрут',()=>toggle(p));
@@ -163,9 +191,18 @@ function show(p,center=false,keepTab=false){
 let accessCode='',sessionToken='',saving=false;
 try{sessionToken=localStorage.getItem('mda_volunteer_session_v1')||''}catch(e){}
 let viewportBaseline=0;
-function syncViewport(){const vv=window.visualViewport;const h=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty('--vv-height',h+'px');document.documentElement.style.setProperty('--vv-top',(vv?vv.offsetTop:0)+'px');const open=!$('visitOverlay').hidden;const focused=open&&$('visitOverlay').contains(document.activeElement)&&document.activeElement.matches('input');if(!open||!focused)viewportBaseline=h;const keyboard=open&&focused&&(viewportBaseline-h>80||window.innerHeight-h>80);document.body.classList.toggle('visitKeyboard',keyboard);}
+function syncViewport(){
+ const vv=window.visualViewport;
+ const h=vv?vv.height:window.innerHeight;
+ document.documentElement.style.setProperty('--vv-height',h+'px');
+ document.documentElement.style.setProperty('--vv-top',(vv?vv.offsetTop:0)+'px');
+ const focused=$('detail').contains(document.activeElement)&&document.activeElement.matches('input');
+ if(!focused)viewportBaseline=h;
+ const keyboard=focused&&(viewportBaseline-h>80||window.innerHeight-h>80);
+ document.body.classList.toggle('detailInputFocused',keyboard);
+}
 function closeVisitOverlay(){const overlay=$('visitOverlay');if(!overlay.hidden){if(overlay.contains(document.activeElement))document.activeElement.blur();$('stage').append($('detail'));overlay.hidden=true;document.body.classList.remove('visitKeyboard');syncViewport();}}
-syncViewport();window.addEventListener('resize',syncViewport);if(window.visualViewport){visualViewport.addEventListener('resize',syncViewport);visualViewport.addEventListener('scroll',syncViewport);}document.addEventListener('focusin',syncViewport);document.addEventListener('focusout',()=>setTimeout(syncViewport,100));
+syncViewport();window.addEventListener('resize',syncViewport);if(window.visualViewport){visualViewport.addEventListener('resize',syncViewport);visualViewport.addEventListener('scroll',syncViewport);}document.addEventListener('focusin',e=>{if(e.target.matches('#detail input'))document.body.classList.add('detailInputFocused');syncViewport();});document.addEventListener('focusout',e=>{if(e.target.matches('#detail input'))document.body.classList.remove('detailInputFocused');setTimeout(syncViewport,100);});
 
 function visitForm(p){
  if(saving)return;
@@ -266,29 +303,94 @@ function visitForm(p){
 }
 
 
-async function resolveProblem(p){
+function resolutionForm(p){
  if(saving)return;
- const keepTab=tab!=='map';
- saving=true;
- const warningButton=$('detail').querySelector('.resolveProblem');
- if(warningButton){warningButton.disabled=true;warningButton.textContent='Сохраняем…'}
- try{
-  const headers={apikey:key,'Content-Type':'application/json','Authorization':'Bearer '+sessionToken};
-  const r=await fetch(base+'/functions/v1/swift-worker',{method:'POST',headers,body:JSON.stringify({pharmacy_id:p.id,status:'enough',cards_added:0,status_note:'Проблема решена'})});
-  if(r.status===401&&sessionToken){clearSession();showLogin('Сессия истекла. Войдите снова.');return}
-  if(r.status===403||r.status===401){accessCode='';notice('Не удалось подтвердить доступ. Перезайдите в приложение.');return}
-  if(!r.ok)throw Error('Ошибка сервера: '+r.status);
-  const result=await r.json();
-  if(!result.success)throw Error('Запись не подтверждена');
-  if(result.token){sessionToken=result.token;try{localStorage.setItem('mda_volunteer_session_v1',sessionToken)}catch(e){}}
-  notice('Проблема отмечена как решённая');
-  await load();
-  const updated=pharmacies.find(x=>x.id===p.id);
-  if(updated)show(updated,false,keepTab);
- }catch(e){
-  notice(e instanceof TypeError?'Ошибка подключения. Проверьте историю перед повтором.':'Не удалось сохранить решение проблемы.');
-  if(warningButton){warningButton.disabled=false;warningButton.textContent='Проблема решена'}
- }finally{saving=false;}
+ const el=$('detail');
+ const keepTab=tab==='list';
+ closeVisitOverlay();
+ el.classList.remove('editing');
+ el.classList.add('visitMode');
+ el.hidden=false;
+ el.replaceChildren();
+
+ const top=text(el,'div','','detailHeader');
+ text(top,'small','ПР '+p.pr_number+' · '+p.name);
+ button(top,'×',()=>show(p,false,keepTab),'close').setAttribute('aria-label','Закрыть');
+
+ const body=text(el,'div','','detailScroll visitScroll');
+ text(body,'h2',p.address);
+ text(body,'p','Проблема решена. Что теперь с визитками?','resolutionPrompt');
+
+ const choices=text(body,'div','','visitChoices');
+ const options=[['refilled','Пополнен'],['empty','Бокс пуст']];
+ let selectedStatus='';
+ let count=null;
+
+ const form=text(body,'div','','visitFormFields');
+ text(form,'div','Сколько визиток добавили?','visitFormPlaceholder');
+
+ const footer=text(el,'div','','detailFooter');
+ const msg=text(footer,'p','','visitError');
+ msg.style.color='#b91c1c';
+ msg.setAttribute('role','alert');
+
+ const save=button(footer,'Сохранить',async()=>{
+  if(saving||!selectedStatus)return;
+  const n=selectedStatus==='refilled'&&count?Number(count.value):0;
+  if(selectedStatus==='refilled'&&(!Number.isInteger(n)||n<1||n>100)){
+   msg.textContent='Введите число от 1 до 100';
+   return;
+  }
+  if(!sessionToken&&!accessCode.trim()){
+   msg.textContent='Введите код доступа';
+   return;
+  }
+  saving=true;save.disabled=true;buttons.forEach(b=>b.disabled=true);
+  try{
+   const headers={apikey:key,'Content-Type':'application/json','Authorization':'Bearer '+sessionToken};
+   const r=await fetch(base+'/functions/v1/swift-worker',{method:'POST',headers,body:JSON.stringify({
+    pharmacy_id:p.id,
+    status:'resolved',
+    resolution_status:selectedStatus,
+    cards_added:n
+   })});
+   if(r.status===401&&sessionToken){clearSession();showLogin('Сессия истекла. Войдите снова.');return}
+   if(r.status===403||r.status===401){accessCode='';msg.textContent='Неверный код доступа';return}
+   if(!r.ok)throw Error('Ошибка сервера: '+r.status);
+   const result=await r.json();
+   if(!result.success)throw Error('Запись не подтверждена');
+   if(result.token){sessionToken=result.token;try{localStorage.setItem('mda_volunteer_session_v1',sessionToken)}catch(e){}}
+   if(selectedStatus==='refilled')serviceThanks();
+   else notice('Проблема решена. Бокс отмечен как пустой.');
+   await load();
+   const updated=pharmacies.find(x=>x.id===p.id);
+   if(updated)show(updated,false,keepTab);
+  }catch(e){
+   msg.textContent=e instanceof TypeError?'Ошибка подключения. Проверьте историю перед повтором.':'Не удалось сохранить результат. Проверьте историю.';
+  }finally{saving=false;save.disabled=false;buttons.forEach(b=>b.disabled=false);}
+ },'primary');
+ save.style.width='100%';
+ save.disabled=true;
+ save.style.visibility='hidden';
+
+ const buttons=options.map(([value,label],i)=>button(choices,label,()=>{
+  selectedStatus=value;
+  buttons.forEach((b,j)=>{b.classList.toggle('primary',j===i);b.setAttribute('aria-pressed',String(j===i));});
+  form.replaceChildren();
+  msg.textContent='';
+  count=null;
+  if(value==='refilled'){
+   text(form,'label','Сколько визиток добавили?');
+   count=document.createElement('input');
+   count.type='number';count.inputMode='numeric';count.min='1';count.max='100';count.step='1';count.placeholder='1–100';
+   count.setAttribute('aria-label','Количество визиток');
+   form.append(count);
+  }else{
+   text(form,'div','Визиток нет — будет записан статус «Пуст».','resolutionEmptyNote');
+  }
+  save.disabled=false;
+  save.style.visibility='visible';
+ },'visitChoice '+(i===0?'refilled':'empty')));
 }
 
 function markers(fit=false){const baseSize=Math.max(11,Math.min(19,11+(map.getZoom()-10)*2));layer.clearLayers();const bounds=[];for(const p of filteredPharmacies()){if(!valid(p))continue;const pos=[p.latitude,p.longitude];bounds.push(pos);const c=color(p);const cross=c==='#111111';const size=baseSize+(cross||c==='#c33'||c==='#bc7500'?4:0);const symbol=cross?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="white" stroke-width="8" stroke-linecap="round"/><path d="M5 5L19 19M19 5L5 19" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>':'';L.marker(pos,{zIndexOffset:cross?2000:(c==='#c33'||c==='#bc7500'?1000:0),icon:L.divIcon({className:'',html:'<div class="dot '+(selected.includes(p.id)?'picked ':'')+(cross?'cross':'')+'" style="background:'+c+'">'+symbol+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(layer).on('click',()=>show(p));}if(fit&&bounds.length)map.fitBounds(bounds,{padding:[35,80],maxZoom:14});$('routeLabel').textContent='Маршрут'+(selected.length?' · '+selected.length:'')}
