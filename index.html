@@ -22,7 +22,33 @@
 #detail .detailFooter{flex:none;padding:8px 16px 12px;background:white;border-top:1px solid #e4ebe6;z-index:2}
 #detail .detailFooter .actions{margin:0}
 #detail .detailFooter button{min-width:0}#panel{inset:0;padding:16px} [hidden]{display:none!important}h2{font-size:21px;margin:4px 0 8px}p{margin:7px 0}.muted{color:#61736b;font-size:14px}.topline{display:flex;align-items:center;justify-content:space-between;gap:10px}.close{padding:4px 12px;min-height:36px;font-size:22px}.actions{display:flex;gap:8px;margin-top:12px}.actions>*{flex:1;text-align:center}nav{display:flex;border-top:1px solid #dfe8e2;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:5px}nav button{flex:1;background:white;font-size:13px;display:grid;gap:3px;place-items:center;padding:6px}nav button span{font-size:22px}nav button.active{background:#e5f2e9;color:#12583e;font-weight:700}.leaflet-tile-pane{filter:saturate(.35) contrast(.85) brightness(1.12);opacity:.82}.dot{width:100%;height:100%;border:1.5px solid white;border-radius:50%;box-shadow:0 1px 3px #0005}.dot.picked{outline:3px solid #145dce}.item{display:flex;align-items:center;gap:10px;border-bottom:1px solid #e4ebe6;padding:12px 0}.item>button:first-child{flex:1;text-align:left;background:white;padding:8px}.item strong,.item small{display:block}.item .remove{flex:none}.item .addRoute{flex:none;width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border-radius:12px;background:#f0f1f0;color:#8a9290;font-size:20px;font-weight:400;line-height:1}.item .addRoute:disabled{opacity:.3}.item .addRoute:has(+*){color:#8a9290}.item .addRoute[aria-label="Убрать из маршрута"]{background:#e5f2e9;color:#21854c;font-size:18px;font-weight:400}input{width:100%;font:inherit;padding:12px;border:1px solid #cbd9d1;border-radius:12px;margin:8px 0}details{margin-top:12px}summary{cursor:pointer;padding:8px 0}#notice{position:absolute;top:125px;left:12px;right:12px;z-index:600;background:#fff;padding:12px;border-radius:10px;box-shadow:0 2px 10px #0003} .leaflet-top.leaflet-left{top:72px}
-.visitChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.visitChoices button{width:100%}.visitChoices .major{min-height:64px;font-weight:700;font-size:17px}.visitChoices .minor{font-size:13px}.visitChoices .last{grid-column:1/-1}#detail.editing{max-height:90%}.historyRow{display:grid;grid-template-columns:8ch 4ch minmax(0,1fr);gap:10px;align-items:baseline;margin:8px 0;font-variant-numeric:tabular-nums}.historyCount{text-align:right}.dot.cross{border:0;box-shadow:none;background:transparent!important;border-radius:4px}.dot.cross svg{display:block;width:100%;height:100%}.legend .crossLegend{background:none;color:#111;font:bold 16px/10px system-ui;vertical-align:baseline}.visitChoices .replacement:not(.primary){background:#242424;color:white}.visitChoices .empty:not(.primary){background:#fbe8e8;color:#a22}.boxWarning{background:#fde8e8;color:#b91c1c;border-radius:10px;padding:10px 12px;margin:8px 0}.boxWarning strong{display:block;font-size:16px}.boxWarning small{display:block;color:#b91c1c;margin-top:4px}
+.visitChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.visitChoices button{width:100%}.visitChoices .major{min-height:64px;font-weight:700;font-size:17px}.visitChoices .minor{font-size:13px}.visitChoices .last{grid-column:1/-1}
+/* Stable, responsive visit mode: reserve all changing areas before interaction. */
+#detail.visitMode{display:flex;flex-direction:column;overflow:hidden}
+#detail.visitMode .detailHeader{flex:0 0 auto;padding:clamp(5px,1.1vh,10px) clamp(10px,2.4vw,16px) clamp(3px,.7vh,6px)}
+#detail.visitMode .detailHeader small{font-size:clamp(11px,1.8vh,14px);line-height:1.2}
+#detail.visitMode .detailScroll.visitScroll{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0 clamp(10px,2.4vw,16px) clamp(4px,.8vh,8px);gap:clamp(3px,.7vh,7px)}
+#detail.visitMode .detailScroll h2{flex:0 0 auto;font-size:clamp(16px,2.8vh,22px);line-height:1.16;margin:clamp(3px,.7vh,7px) 0 clamp(3px,.7vh,7px);overflow-wrap:anywhere}
+#detail.visitMode .visitChoices{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,clamp(38px,8.2vh,62px));gap:clamp(5px,1vh,10px);margin:0}
+#detail.visitMode .visitChoices .visitChoice{min-width:0;min-height:0;height:100%;padding:clamp(3px,.7vh,8px) 5px;border-radius:clamp(10px,2vw,16px);font-size:clamp(11px,2.15vh,16px);line-height:1.12;font-weight:650;white-space:normal}
+#detail.visitMode .visitFormFields{flex:0 0 clamp(48px,9.5vh,72px);min-height:clamp(48px,9.5vh,72px);max-height:clamp(48px,9.5vh,72px);overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:center}
+#detail.visitMode .visitFormFields label{font-size:clamp(11px,1.8vh,14px);line-height:1.1;margin:0 0 3px}
+#detail.visitMode .visitFormFields input{box-sizing:border-box;width:100%;height:clamp(30px,5.5vh,42px);min-height:0;padding:4px 9px;font-size:clamp(13px,2vh,16px);margin:0}
+#detail.visitMode .visitFormPlaceholder{visibility:hidden;font-size:clamp(11px,1.8vh,14px);line-height:1.1}
+#detail.visitMode .detailFooter{flex:0 0 auto;padding:clamp(5px,1vh,9px) clamp(10px,2.4vw,16px) clamp(7px,1.3vh,12px)}
+#detail.visitMode .visitError{height:clamp(0px,2.1vh,16px);min-height:0;overflow:hidden;margin:0 0 3px;font-size:clamp(9px,1.45vh,12px);line-height:1.1}
+#detail.visitMode .detailFooter button{height:clamp(36px,7vh,52px);min-height:0;padding:4px 8px;font-size:clamp(12px,2vh,15px);line-height:1.1}
+@media(max-height:620px){
+ #detail.visitMode .detailHeader{padding-top:4px;padding-bottom:2px}
+ #detail.visitMode .detailScroll h2{font-size:clamp(14px,2.6vh,17px);margin:2px 0}
+ #detail.visitMode .visitChoices{grid-template-rows:repeat(2,clamp(34px,7vh,44px));gap:4px}
+ #detail.visitMode .visitChoices .visitChoice{font-size:clamp(10px,1.9vh,13px)}
+ #detail.visitMode .visitFormFields{flex-basis:clamp(40px,8vh,52px);min-height:clamp(40px,8vh,52px);max-height:clamp(40px,8vh,52px)}
+ #detail.visitMode .detailFooter{padding-top:4px;padding-bottom:5px}
+ #detail.visitMode .detailFooter button{height:34px;font-size:12px}
+}
+
+#detail.editing{max-height:90%}.historyRow{display:grid;grid-template-columns:8ch 4ch minmax(0,1fr);gap:10px;align-items:baseline;margin:8px 0;font-variant-numeric:tabular-nums}.historyCount{text-align:right}.dot.cross{border:0;box-shadow:none;background:transparent!important;border-radius:4px}.dot.cross svg{display:block;width:100%;height:100%}.legend .crossLegend{background:none;color:#111;font:bold 16px/10px system-ui;vertical-align:baseline}.visitChoices .replacement:not(.primary){background:#242424;color:white}.visitChoices .empty:not(.primary){background:#fbe8e8;color:#a22}.boxWarning{background:#fde8e8;color:#b91c1c;border-radius:10px;padding:10px 12px;margin:8px 0}.boxWarning strong{display:block;font-size:16px}.boxWarning small{display:block;color:#b91c1c;margin-top:4px}
 #visitOverlay{position:fixed;z-index:2000;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-height,100dvh);display:flex;align-items:center;justify-content:center;padding:10px;background:#0006;overflow:hidden}
 #visitOverlay #detail.editing{position:relative;inset:auto;width:100%;max-width:520px;height:82%;max-height:calc(100% - 20px);min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0;margin:0;background:white;border-radius:20px;box-shadow:0 3px 25px #0003}
 .visitChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
@@ -143,18 +169,27 @@ function visitForm(p){
  const keepTab=tab==='list';
  closeVisitOverlay();
  el.classList.remove('editing');
+ el.classList.add('visitMode');
  el.hidden=false;
  el.replaceChildren();
+
  const top=text(el,'div','','detailHeader');
  text(top,'small','ПР '+p.pr_number+' · '+p.name);
  button(top,'×',()=>show(p,false,keepTab),'close').setAttribute('aria-label','Закрыть');
- const body=text(el,'div','','detailScroll');
+
+ const body=text(el,'div','','detailScroll visitScroll');
  text(body,'h2',p.address);
+
  const choices=text(body,'div','','visitChoices');
  const options=[['refilled','Пополнен'],['enough','Достаточно'],['empty','Бокс пуст'],['damaged','Нужен новый бокс']];
  let selectedStatus='';
  let count=null;
+
+ // Reserve the quantity field area from the start so the layout never shifts.
  const form=text(body,'div','','visitFormFields');
+ form.setAttribute('aria-live','polite');
+ const formPlaceholder=text(form,'div','Сколько визиток добавили?','visitFormPlaceholder');
+
  const footer=text(el,'div','','detailFooter');
  const msg=text(footer,'p','','visitError');
  msg.style.color='#b91c1c';
@@ -196,6 +231,7 @@ function visitForm(p){
  },'primary');
  save.style.width='100%';
  save.disabled=true;
+ save.style.visibility='hidden';
  const buttons=options.map(([value,label],i)=>button(choices,label,()=>{
   selectedStatus=value;
   buttons.forEach((b,j)=>{b.classList.toggle('primary',j===i);b.setAttribute('aria-pressed',String(j===i));});
@@ -210,6 +246,7 @@ function visitForm(p){
    form.append(count);
   }
   save.disabled=false;
+  save.style.visibility='visible';
  },'visitChoice '+(i===0?'refilled':i===1?'enough':i===2?'empty':'damaged')));
 }
 
