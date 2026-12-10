@@ -419,6 +419,59 @@ body.detailInputFocused #detail.visitMode .resolutionFields{
 }
 body.detailInputFocused #markerLegend{display:none!important}
 
+
+/* v32: visually separate the active problem from the resolution question. */
+.boxWarning{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  padding:10px 12px!important;
+}
+.boxWarning .warningIssueFrame{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:34px!important;
+  box-sizing:border-box!important;
+  padding:6px 9px!important;
+  border:1px solid #d88b8b!important;
+  border-radius:7px!important;
+  background:rgba(255,255,255,.32)!important;
+  color:#a51f27!important;
+}
+.boxWarning .warningIssueIcon{
+  flex:0 0 auto!important;
+  font-size:15px!important;
+  line-height:1!important;
+}
+.boxWarning .warningIssueText{
+  display:block!important;
+  min-width:0!important;
+  margin:0!important;
+  color:#a51f27!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  overflow-wrap:anywhere!important;
+}
+.boxWarning .resolveQuestionText{
+  width:100%!important;
+  margin:0!important;
+  padding:1px 0!important;
+  color:#a51f27!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  line-height:1.25!important;
+  text-align:center!important;
+}
+.boxWarning .resolveAnswers{
+  width:100%!important;
+  margin:0!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -519,8 +572,10 @@ function show(p,center=false,keepTab=false){
  const unresolvedIssue=activeProblem(p);
  if(unresolvedIssue){
   const warning=text(body,'div','','boxWarning');
-  text(warning,'strong','⚠ '+(unresolvedIssue.status_note&&unresolvedIssue.status_note.trim()?unresolvedIssue.status_note.trim():'Проблемы с боксом'));
-  text(warning,'strong','Проблема решена?');
+  const issueFrame=text(warning,'div','','warningIssueFrame');
+  text(issueFrame,'span','⚠','warningIssueIcon');
+  text(issueFrame,'strong',(unresolvedIssue.status_note&&unresolvedIssue.status_note.trim()?unresolvedIssue.status_note.trim():'Проблемы с боксом'),'warningIssueText');
+  text(warning,'div','Проблема решена?','resolveQuestionText');
   const answer=text(warning,'div','','resolveAnswers');
   button(answer,'Да',()=>resolutionForm(p),'resolveYes');
  }else{const st=text(body,'p',state(p));st.style.color=color(p)==='#21854c'?'#17664b':color(p)==='#bc7500'?'#9b7000':color(p);st.style.fontWeight='650';}
