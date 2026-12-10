@@ -15,7 +15,7 @@
 .legend-filter[data-filter="noHistory"][aria-pressed="true"] .legend-dot{width:15px;height:15px;background:#526d83!important;opacity:1}
 .legend-filter[aria-pressed="false"] .crossLegend{color:#87908c}
 .legend-filter:focus-visible{outline:3px solid #347a62;outline-offset:2px}
-@media(max-width:390px){.legend{left:6px;right:6px;padding:8px 5px;gap:5px}.legend-filter{font-size:10px;gap:4px;padding:6px 2px}.legend-filter .legend-dot{width:12px;height:12px}}#locate{position:absolute;right:12px;top:160px;z-index:400;background:white;box-shadow:0 2px 12px #0003;font-size:23px;width:48px;padding:0}#detail,#panel{position:absolute;z-index:500;background:white;overflow:auto;overscroll-behavior:contain}#detail{bottom:10px;left:8px;right:8px;border-radius:20px;padding:0;box-shadow:0 3px 25px #0003;height:88%;max-height:calc(100% - 20px);max-width:520px;margin:auto;display:flex;flex-direction:column;overflow:hidden;z-index:700}
+@media(max-width:390px){.legend{left:6px;right:6px;padding:8px 5px;gap:5px}.legend-filter{font-size:10px;gap:4px;padding:6px 2px}.legend-filter .legend-dot{width:12px;height:12px}}#locate{position:absolute;right:12px;top:160px;z-index:400;background:white;box-shadow:0 2px 12px #0003;font-size:23px;width:48px;padding:0}#detail,#panel{position:absolute;z-index:500;background:white;overflow:auto;overscroll-behavior:contain}#detail{top:0;bottom:10px;left:8px;right:8px;border-radius:20px;padding:0;box-shadow:0 3px 25px #0003;height:auto;max-height:none;max-width:520px;margin:auto;display:flex;flex-direction:column;overflow:hidden;z-index:1100}
 #detail .detailHeader{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 6px;background:white;position:sticky;top:0;z-index:2}
 #detail .detailHeader .close{flex:none}
 #detail .detailScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 12px}
@@ -68,6 +68,10 @@ function syncOverlayLayout(){
   legend.style.top=(stageRect.top+10)+'px';
   legend.style.left=(stageRect.left+(compact?6:10))+'px';
   legend.style.right=(window.innerWidth-stageRect.right+(compact?6:10))+'px';
+  const legendBottom=legend.getBoundingClientRect().bottom;
+  const detailTop=Math.max(0,legendBottom-stageRect.top+8);
+  $('detail').style.top=detailTop+'px';
+  $('detail').style.bottom='10px';
   $('locate').style.top=(legend.offsetHeight+22)+'px';
   const zoom=$('map').querySelector('.leaflet-top.leaflet-left');
   if(zoom)zoom.style.top=(legend.offsetHeight+12)+'px';
