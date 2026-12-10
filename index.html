@@ -233,6 +233,115 @@ body.detailInputFocused #detail.visitMode .resolutionFields{
 }
 body.detailInputFocused #markerLegend,body.detailInputFocused #locate{display:none!important}
 
+
+/* Resolution screen v30: one full-width quantity prompt + visible 0..100 input. */
+#detail.visitMode .detailScroll.visitScroll{
+  justify-content:flex-start!important;
+  align-items:stretch!important;
+}
+#detail.visitMode .resolutionFields{
+  display:flex!important;
+  flex:0 0 112px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:112px!important;
+  max-height:112px!important;
+  height:112px!important;
+  margin:0!important;
+  padding:2px 0!important;
+  box-sizing:border-box!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  overflow:visible!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+}
+#detail.visitMode .resolutionFields .resolutionQuestion{
+  display:block!important;
+  flex:0 0 36px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  height:36px!important;
+  margin:0!important;
+  padding:4px 8px!important;
+  font-size:clamp(12px,2vh,15px)!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+}
+#detail.visitMode .resolutionFields label{
+  display:block!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:12px!important;
+  line-height:1.1!important;
+  font-weight:650!important;
+}
+#detail.visitMode .resolutionFields input{
+  display:block!important;
+  position:static!important;
+  flex:0 0 38px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:38px!important;
+  max-height:38px!important;
+  height:38px!important;
+  margin:0!important;
+  padding:5px 10px!important;
+  box-sizing:border-box!important;
+  font-size:16px!important;
+  line-height:1.2!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+@media(max-height:620px){
+  #detail.visitMode .resolutionFields{
+    flex-basis:104px!important;
+    min-height:104px!important;
+    max-height:104px!important;
+    height:104px!important;
+  }
+  #detail.visitMode .resolutionFields .resolutionQuestion{
+    flex-basis:32px!important;
+    min-height:32px!important;
+    max-height:32px!important;
+    height:32px!important;
+  }
+  #detail.visitMode .resolutionFields input{
+    flex-basis:36px!important;
+    min-height:36px!important;
+    max-height:36px!important;
+    height:36px!important;
+  }
+}
+/* When the keyboard opens, float the whole quantity block above it. */
+body.detailInputFocused #detail.visitMode .resolutionFields{
+  position:fixed!important;
+  inset:auto 12px auto 12px!important;
+  bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 116px)!important;
+  z-index:2147483000!important;
+  width:auto!important;
+  max-width:516px!important;
+  height:112px!important;
+  min-height:112px!important;
+  max-height:112px!important;
+  margin:0 auto!important;
+  padding:7px 12px!important;
+  background:#fff!important;
+  border:1px solid #d5e0da!important;
+  border-radius:14px!important;
+  box-shadow:0 4px 22px #0003!important;
+}
+body.detailInputFocused #detail.visitMode .detailFooter{
+  bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 8px)!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -477,17 +586,44 @@ function resolutionForm(p){
  body.style.justifyContent='flex-start';
  body.style.alignContent='stretch';
  text(body,'h2',p.address);
- text(body,'p','Проблема решена. Что теперь с визитками?','resolutionPrompt');
-
- const choices=text(body,'div','','visitChoices');
- const options=[['refilled','Пополнен'],['empty','Бокс пуст']];
- let selectedStatus='';
- let count=null;
+ text(body,'p','Проблема решена. Сколько сейчас визиток?','resolutionPrompt');
 
  const form=text(body,'div','','visitFormFields resolutionFields');
  form.setAttribute('aria-live','polite');
- Object.assign(form.style,{display:'flex',flex:'0 0 88px',height:'88px',minHeight:'88px',maxHeight:'88px',width:'100%',boxSizing:'border-box',overflow:'visible',visibility:'visible',opacity:'1',margin:'0',padding:'4px 0',justifyContent:'center',alignSelf:'stretch',order:'3'});
- const placeholder=text(form,'div','Выберите состояние бокса','visitFormPlaceholder');
+ Object.assign(form.style,{
+  display:'flex',flex:'0 0 112px',height:'112px',minHeight:'112px',maxHeight:'112px',
+  width:'100%',boxSizing:'border-box',overflow:'visible',visibility:'visible',
+  opacity:'1',margin:'0',padding:'2px 0',justifyContent:'center',
+  alignSelf:'stretch',order:'3',flexDirection:'column',gap:'5px'
+ });
+
+ const question=button(form,'Сколько сейчас визиток?',()=>{
+  count.focus();
+ },'resolutionQuestion');
+ question.type='button';
+ question.style.width='100%';
+ question.style.minHeight='36px';
+ question.style.height='36px';
+ question.style.fontSize='clamp(12px,2vh,15px)';
+ question.style.padding='5px 10px';
+ question.style.whiteSpace='nowrap';
+
+ text(form,'label','Введите текущее количество (0–100)','resolutionCountLabel');
+ const count=document.createElement('input');
+ count.type='number';
+ count.inputMode='numeric';
+ count.min='0';
+ count.max='100';
+ count.step='1';
+ count.placeholder='0–100';
+ count.setAttribute('aria-label','Текущее количество визиток');
+ count.autocomplete='off';
+ Object.assign(count.style,{
+  display:'block',position:'static',width:'100%',height:'38px',minHeight:'38px',
+  maxHeight:'38px',boxSizing:'border-box',fontSize:'16px',padding:'6px 10px',
+  border:'1px solid #ccd8d0',borderRadius:'9px',margin:'0'
+ });
+ form.append(count);
 
  const footer=text(el,'div','','detailFooter');
  const msg=text(footer,'p','','visitError');
@@ -495,23 +631,26 @@ function resolutionForm(p){
  msg.setAttribute('role','alert');
 
  const save=button(footer,'Сохранить',async()=>{
-  if(saving||!selectedStatus)return;
-  const n=selectedStatus==='refilled'&&count?Number(count.value):0;
-  if(selectedStatus==='refilled'&&(!Number.isInteger(n)||n<1||n>100)){
-   msg.textContent='Введите число от 1 до 100';
+  if(saving)return;
+  const raw=count.value.trim();
+  const n=raw===''?NaN:Number(raw);
+  if(!Number.isInteger(n)||n<0||n>100){
+   msg.textContent='Введите целое число от 0 до 100';
+   count.focus();
    return;
   }
   if(!sessionToken&&!accessCode.trim()){
    msg.textContent='Введите код доступа';
    return;
   }
-  saving=true;save.disabled=true;buttons.forEach(b=>b.disabled=true);
+  const resultingStatus=n===0?'empty':'refilled';
+  saving=true;save.disabled=true;
   try{
    const headers={apikey:key,'Content-Type':'application/json','Authorization':'Bearer '+sessionToken};
    const r=await fetch(base+'/functions/v1/swift-worker',{method:'POST',headers,body:JSON.stringify({
     pharmacy_id:p.id,
     status:'resolved',
-    resolution_status:selectedStatus,
+    resolution_status:resultingStatus,
     cards_added:n
    })});
    if(r.status===401&&sessionToken){clearSession();showLogin('Сессия истекла. Войдите снова.');return}
@@ -520,48 +659,30 @@ function resolutionForm(p){
    const result=await r.json();
    if(!result.success)throw Error('Запись не подтверждена');
    if(result.token){sessionToken=result.token;try{localStorage.setItem('mda_volunteer_session_v1',sessionToken)}catch(e){}}
-   if(selectedStatus==='refilled')serviceThanks();
+   if(n>0)serviceThanks();
    else notice('Проблема решена. Бокс отмечен как пустой.');
    await load();
    const updated=pharmacies.find(x=>x.id===p.id);
    if(updated)show(updated,false,keepTab);
   }catch(e){
    msg.textContent=e instanceof TypeError?'Ошибка подключения. Проверьте историю перед повтором.':'Не удалось сохранить результат. Проверьте историю.';
-  }finally{saving=false;save.disabled=false;buttons.forEach(b=>b.disabled=false);}
+  }finally{saving=false;save.disabled=false;}
  },'primary');
  save.style.width='100%';
+ save.style.visibility='visible';
  save.disabled=true;
- save.style.visibility='hidden';
  save.addEventListener('pointerdown',e=>e.preventDefault());
 
- const buttons=options.map(([value,label],i)=>button(choices,label,()=>{
-  selectedStatus=value;
-  buttons.forEach((b,j)=>{b.classList.toggle('primary',j===i);b.setAttribute('aria-pressed',String(j===i));});
-  form.replaceChildren();
-  msg.textContent='';
-  count=null;
-  form.style.display='flex';
-  form.style.visibility='visible';
-  form.style.opacity='1';
-  if(value==='refilled'){
-   const label=text(form,'label','Сколько визиток добавили?');
-   count=document.createElement('input');
-   count.type='number';
-   count.inputMode='numeric';
-   count.min='1';
-   count.max='100';
-   count.step='1';
-   count.placeholder='Количество визиток';
-   count.setAttribute('aria-label','Количество визиток');
-   count.autocomplete='off';
-   Object.assign(count.style,{display:'block',width:'100%',height:'42px',minHeight:'42px',boxSizing:'border-box',fontSize:'16px',padding:'7px 10px',border:'1px solid #ccd8d0',borderRadius:'9px',margin:'0'});
-   form.append(count);
-  }else{
-   text(form,'div','Визиток нет — будет записан статус «Пуст».','resolutionEmptyNote');
-  }
-  save.disabled=false;
-  save.style.visibility='visible';
- },'visitChoice '+(i===0?'refilled':'empty')));
+ count.addEventListener('input',()=>{
+  const raw=count.value.trim();
+  const n=raw===''?NaN:Number(raw);
+  const valid=Number.isInteger(n)&&n>=0&&n<=100;
+  save.disabled=!valid;
+  msg.textContent=raw!==''&&!valid?'Введите целое число от 0 до 100':'';
+ });
+ count.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!save.disabled){e.preventDefault();count.blur();save.click();}
+ });
 }
 
 function markers(fit=false){const baseSize=Math.max(11,Math.min(19,11+(map.getZoom()-10)*2));layer.clearLayers();const bounds=[];for(const p of filteredPharmacies()){if(!valid(p))continue;const pos=[p.latitude,p.longitude];bounds.push(pos);const c=color(p);const cross=c==='#111111';const size=baseSize+(cross||c==='#c33'||c==='#bc7500'?4:0);const symbol=cross?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="white" stroke-width="8" stroke-linecap="round"/><path d="M5 5L19 19M19 5L5 19" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>':'';L.marker(pos,{zIndexOffset:cross?2000:(c==='#c33'||c==='#bc7500'?1000:0),icon:L.divIcon({className:'',html:'<div class="dot '+(selected.includes(p.id)?'picked ':'')+(cross?'cross':'')+'" style="background:'+c+'">'+symbol+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(layer).on('click',()=>show(p));}if(fit&&bounds.length)map.fitBounds(bounds,{padding:[35,80],maxZoom:14});$('routeLabel').textContent='Маршрут'+(selected.length?' · '+selected.length:'')}
