@@ -162,16 +162,39 @@ $('loginForm').addEventListener('submit',async e=>{
   }finally{b.disabled=false}
 });
 (async function initAuth(){
+  // Сразу показываем экран, чтобы Telegram не оставлял белое окно
+  showLogin('Проверяем сохранённый вход…');
+
   let saved='';
   try{saved=localStorage.getItem('mda_volunteer_session_v1')||''}catch(e){}
+
   if(saved){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),10000);
     try{
-      const r=await authRequest({action:'session'},saved);
+      const r=await fetch(base+'/functions/v1/swift-worker',{
+        method:'POST',
+        headers:{apikey:key,'Content-Type':'application/json','Authorization':'Bearer '+saved},
+        body:JSON.stringify({action:'session'}),
+        signal:controller.signal
+      });
+      clearTimeout(timer);
       const data=await r.json().catch(()=>({}));
-      if(r.ok&&data.success&&data.valid){await openApp(saved);return}
-    }catch(e){}
-    clearSession();
+      if(r.ok&&data.success&&data.valid){
+        await openApp(saved);
+        return;
+      }
+      clearSession();
+      showLogin('Сессия больше не действует. Введите код доступа.');
+      return;
+    }catch(e){
+      clearTimeout(timer);
+      // Не оставляем белый экран при проблемах сети/ответа сервера
+      showLogin('Не удалось проверить сохранённый вход. Введите код доступа.');
+      return;
+    }
   }
+
   showLogin();
 })();
 
