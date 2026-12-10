@@ -68,23 +68,56 @@
 @media (pointer:coarse){#visitOverlay{align-items:center;padding:10px}#visitOverlay #detail.editing{width:100%;height:82%;max-height:calc(100% - 20px)}body.visitKeyboard #app{visibility:hidden}body.visitKeyboard #visitOverlay{background:white;padding:0}body.visitKeyboard #visitOverlay #detail.editing{max-width:none;max-height:100%;height:100%;border-radius:0;box-shadow:none}}
 
 
-/* Keep the active text/number field floating above the on-screen keyboard. */
+/* Only the active input and save action float above the Android keyboard.
+   The pharmacy card, legend, map and bottom navigation retain their layout. */
 body.detailInputFocused #detail.visitMode .visitFormFields{
  position:fixed!important;
  z-index:2147483000!important;
  left:12px!important;
  right:12px!important;
- bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 8px)!important;
- margin:0!important;
- padding:10px 12px!important;
+ width:auto!important;
+ max-width:516px!important;
+ margin:0 auto!important;
+ bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 76px)!important;
+ min-height:58px!important;
+ max-height:72px!important;
+ height:auto!important;
+ box-sizing:border-box!important;
+ padding:8px 12px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ overflow:visible!important;
  background:#fff!important;
  border:1px solid #d5e0da!important;
  border-radius:14px!important;
  box-shadow:0 4px 22px #0003!important;
 }
-body.detailInputFocused #detail.visitMode .visitFormFields label{margin-bottom:5px}
-body.detailInputFocused #detail.visitMode .visitFormFields input{min-height:44px;font-size:16px}
-body.detailInputFocused #detail.visitMode .visitFormPlaceholder{display:none}
+body.detailInputFocused #detail.visitMode .detailFooter{
+ position:fixed!important;
+ z-index:2147483001!important;
+ left:12px!important;
+ right:12px!important;
+ width:auto!important;
+ max-width:516px!important;
+ margin:0 auto!important;
+ bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 8px)!important;
+ box-sizing:border-box!important;
+ padding:7px 10px max(7px,env(safe-area-inset-bottom))!important;
+ background:#fff!important;
+ border:1px solid #d5e0da!important;
+ border-radius:14px!important;
+ box-shadow:0 4px 22px #0003!important;
+}
+body.detailInputFocused #detail.visitMode .visitFormFields label{display:block!important;margin:0 0 4px!important;font-size:13px!important}
+body.detailInputFocused #detail.visitMode .visitFormFields input{display:block!important;width:100%!important;min-height:42px!important;height:42px!important;font-size:16px!important;box-sizing:border-box!important}
+body.detailInputFocused #detail.visitMode .visitFormPlaceholder{display:none!important}
+body.detailInputFocused #detail.visitMode .detailFooter .visitError{display:none!important}
+body.detailInputFocused #detail.visitMode .detailFooter button{display:block!important;width:100%!important;height:48px!important;min-height:48px!important;font-size:15px!important}
+#detail.visitMode .resolutionFields{visibility:visible}
+#detail.visitMode .resolutionFields input{display:block;width:100%;box-sizing:border-box;min-height:38px;padding:7px 10px;border:1px solid #ccd8d0;border-radius:9px;font:inherit}
+#detail.visitMode .resolutionFields label{display:block;margin:0 0 4px;font-size:13px;font-weight:650}
+#detail.visitMode .resolutionFields .resolutionEmptyNote{font-size:13px;color:#60736b;padding:5px 0}
 .boxWarning .resolveAnswers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .boxWarning .resolveAnswers button{min-height:36px;padding:7px 10px;font-size:14px;font-weight:700}
 .boxWarning .resolveYes{background:#17664b;color:#fff}
@@ -182,7 +215,7 @@ function show(p,center=false,keepTab=false){
  for(const s of [p.opening_hours,p.location_note,p.notes])if(s)text(body,'p',s,'muted');
  const d=text(body,'details','');text(d,'summary','История посещений');
  const h=history(p);if(!h.length)text(d,'p','Записей нет','muted');
- for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing','resolved'].includes(v.status))?'—':'+'+v.cards_added,'historyCount');text(r,'span',v.status_note || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
+ for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing'].includes(v.status)||v.status_note==='Проблема решена')?'—':'+'+v.cards_added,'historyCount');text(r,'span',v.status_note || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
  const footer=text(el,'div','','detailFooter');const a=text(footer,'div','','actions');
  button(a,'Отметить посещение',()=>visitForm(p),'primary');
  button(a,selected.includes(p.id)?'✓ В маршруте':'＋ В маршрут',()=>toggle(p));
@@ -278,6 +311,7 @@ function visitForm(p){
  save.style.width='100%';
  save.disabled=true;
  save.style.visibility='hidden';
+ save.addEventListener('pointerdown',e=>e.preventDefault());
  const buttons=options.map(([value,label],i)=>button(choices,label,()=>{
   selectedStatus=value;
   buttons.forEach((b,j)=>{b.classList.toggle('primary',j===i);b.setAttribute('aria-pressed',String(j===i));});
@@ -326,8 +360,9 @@ function resolutionForm(p){
  let selectedStatus='';
  let count=null;
 
- const form=text(body,'div','','visitFormFields');
- text(form,'div','Сколько визиток добавили?','visitFormPlaceholder');
+ const form=text(body,'div','','visitFormFields resolutionFields');
+ form.setAttribute('aria-live','polite');
+ const placeholder=text(form,'div','Выберите состояние бокса','visitFormPlaceholder');
 
  const footer=text(el,'div','','detailFooter');
  const msg=text(footer,'p','','visitError');
@@ -372,6 +407,7 @@ function resolutionForm(p){
  save.style.width='100%';
  save.disabled=true;
  save.style.visibility='hidden';
+ save.addEventListener('pointerdown',e=>e.preventDefault());
 
  const buttons=options.map(([value,label],i)=>button(choices,label,()=>{
   selectedStatus=value;
@@ -379,11 +415,20 @@ function resolutionForm(p){
   form.replaceChildren();
   msg.textContent='';
   count=null;
+  form.style.display='flex';
+  form.style.visibility='visible';
+  form.style.opacity='1';
   if(value==='refilled'){
-   text(form,'label','Сколько визиток добавили?');
+   const label=text(form,'label','Сколько визиток добавили?');
    count=document.createElement('input');
-   count.type='number';count.inputMode='numeric';count.min='1';count.max='100';count.step='1';count.placeholder='1–100';
+   count.type='number';
+   count.inputMode='numeric';
+   count.min='1';
+   count.max='100';
+   count.step='1';
+   count.placeholder='Количество';
    count.setAttribute('aria-label','Количество визиток');
+   count.autocomplete='off';
    form.append(count);
   }else{
    text(form,'div','Визиток нет — будет записан статус «Пуст».','resolutionEmptyNote');
