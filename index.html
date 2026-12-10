@@ -48,7 +48,7 @@
  #detail.visitMode .detailFooter button{height:34px;font-size:12px}
 }
 
-#detail.editing{max-height:90%}.historyRow{display:grid;grid-template-columns:8ch 4ch minmax(0,1fr);gap:10px;align-items:baseline;margin:8px 0;font-variant-numeric:tabular-nums}.historyCount{text-align:right}.dot.cross{border:0;box-shadow:none;background:transparent!important;border-radius:4px}.dot.cross svg{display:block;width:100%;height:100%}.legend .crossLegend{background:none;color:#111;font:bold 16px/10px system-ui;vertical-align:baseline}.visitChoices .replacement:not(.primary){background:#242424;color:white}.visitChoices .empty:not(.primary){background:#fbe8e8;color:#a22}.boxWarning{background:#fde8e8;color:#b91c1c;border-radius:10px;padding:10px 12px;margin:8px 0}.boxWarning strong{display:block;font-size:16px}.boxWarning small{display:block;color:#b91c1c;margin-top:4px}
+#detail.editing{max-height:90%}.historyRow{display:grid;grid-template-columns:8ch 4ch minmax(0,1fr);gap:10px;align-items:baseline;margin:8px 0;font-variant-numeric:tabular-nums}.historyCount{text-align:right}.dot.cross{border:0;box-shadow:none;background:transparent!important;border-radius:4px}.dot.cross svg{display:block;width:100%;height:100%}.legend .crossLegend{background:none;color:#111;font:bold 16px/10px system-ui;vertical-align:baseline}.visitChoices .replacement:not(.primary){background:#242424;color:white}.visitChoices .empty:not(.primary){background:#fbe8e8;color:#a22}.boxWarning{background:#fde8e8;color:#b91c1c;border-radius:10px;padding:10px 12px;margin:8px 0}.boxWarning strong{display:block;font-size:16px;overflow-wrap:anywhere}.boxWarning small{display:block;color:#b91c1c;margin-top:4px}.boxWarning .resolveProblem{display:block;width:100%;min-height:36px;margin-top:8px;padding:7px 10px;border:1px solid #d88b8b;border-radius:9px;background:#fff;color:#a51f27;font-size:13px;font-weight:700}
 #visitOverlay{position:fixed;z-index:2000;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-height,100dvh);display:flex;align-items:center;justify-content:center;padding:10px;background:#0006;overflow:hidden}
 #visitOverlay #detail.editing{position:relative;inset:auto;width:100%;max-width:520px;height:82%;max-height:calc(100% - 20px);min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0;margin:0;background:white;border-radius:20px;box-shadow:0 3px 25px #0003}
 .visitChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
@@ -131,7 +131,7 @@ function updateStatus(){$('status').textContent=(cityFilter||'Все город�
 function applyFilters(){current=null;$('detail').hidden=true;updateFilters();updateStatus();markers(true);switchTab(tab);}
 $('cityFilter').onchange=()=>{cityFilter=$('cityFilter').value;districtFilter='';applyFilters()};$('districtFilter').onchange=()=>{districtFilter=$('districtFilter').value;applyFilters()};updateFilters();syncOverlayLayout();
 function text(parent,tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;parent.append(e);return e}function button(parent,s,fn,cls){const b=text(parent,'button',s,cls);b.onclick=fn;return b}function notice(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,4500)}async function get(path){let all=[];for(let offset=0;;offset+=500){const r=await fetch(base+'/rest/v1/'+path+'&limit=500&offset='+offset,{headers:{apikey:key}});if(!r.ok)throw Error('HTTP '+r.status);const rows=await r.json();all.push(...rows);if(rows.length<500)return all;}}
-const history=p=>visits.filter(v=>v.pharmacy_id===p.id);const labels={refilled:'Пополнен',enough:'Визиток достаточно',empty:'Бокс пуст',damaged:'Проблемы с боксом',missing:'Нужен новый бокс'};function days(p){const v=history(p)[0];return v?Math.max(0,Math.floor((Date.now()-Date.parse(v.visited_at))/86400000)):Infinity}function color(p){const v=history(p)[0];if(!v)return '#77838b';if(['damaged','missing'].includes(v.status))return '#111111';if(v.status==='empty')return '#c33';return days(p)<10?'#21854c':days(p)<25?'#bc7500':'#c33'}function state(p){const v=history(p)[0];return v?(labels[v.status]||v.status)+' · '+days(p)+' дн. назад':'Проверок пока нет'}function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p){if(selected.includes(p.id))selected=selected.filter(x=>x!==p.id);else if(selected.length<15&&valid(p))selected.push(p.id);else return notice('Можно выбрать до 15 аптек с координатами');markers();if(tab==='route'||tab==='list')panel();else if(current)show(current)}
+const history=p=>visits.filter(v=>v.pharmacy_id===p.id);const labels={refilled:'Пополнен',enough:'Визиток достаточно',empty:'Бокс пуст',damaged:'Проблемы с боксом',missing:'Проблемы с боксом'};function days(p){const v=history(p)[0];return v?Math.max(0,Math.floor((Date.now()-Date.parse(v.visited_at))/86400000)):Infinity}function color(p){const v=history(p)[0];if(!v)return '#77838b';if(['damaged','missing'].includes(v.status))return '#111111';if(v.status==='empty')return '#c33';return days(p)<10?'#21854c':days(p)<25?'#bc7500':'#c33'}function state(p){const v=history(p)[0];if(!v)return 'Проверок пока нет';const label=v.status_note==='Проблема решена'?'Проблема решена':(['damaged','missing'].includes(v.status)?(v.status_note||'Проблемы с боксом'):(labels[v.status]||v.status));return label+' · '+days(p)+' дн. назад'}function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p){if(selected.includes(p.id))selected=selected.filter(x=>x!==p.id);else if(selected.length<15&&valid(p))selected.push(p.id);else return notice('Можно выбрать до 15 аптек с координатами');markers();if(tab==='route'||tab==='list')panel();else if(current)show(current)}
 function show(p,center=false,keepTab=false){
  if(!visiblePharmacies().some(x=>x.id===p.id)){
   cityFilter=p.city||'';districtFilter=p.district||'';updateFilters();updateStatus();markers();
@@ -145,12 +145,16 @@ function show(p,center=false,keepTab=false){
  button(top,'×',()=>{current=null;el.hidden=true;$('overdue').hidden=tab!=='map'},'close').setAttribute('aria-label','Закрыть');
  const body=text(el,'div','','detailScroll');
  text(body,'h2',p.address);
- if(color(p)==='#111111'){const warning=text(body,'div','','boxWarning');text(warning,'strong','⚠ НУЖЕН НОВЫЙ БОКС');}
- else{const st=text(body,'p',state(p));st.style.color=color(p);}
+ const latestVisit=history(p)[0];
+ if(latestVisit&&['damaged','missing'].includes(latestVisit.status)){
+  const warning=text(body,'div','','boxWarning');
+  text(warning,'strong','⚠ '+(latestVisit.status_note&&latestVisit.status_note.trim()?latestVisit.status_note.trim():'Проблемы с боксом'));
+  button(warning,'Проблема решена',()=>resolveProblem(p),'resolveProblem');
+ }else{const st=text(body,'p',state(p));st.style.color=color(p)==='#21854c'?'#17664b':color(p)==='#bc7500'?'#9b7000':color(p);st.style.fontWeight='650';}
  for(const s of [p.opening_hours,p.location_note,p.notes])if(s)text(body,'p',s,'muted');
  const d=text(body,'details','');text(d,'summary','История посещений');
  const h=history(p);if(!h.length)text(d,'p','Записей нет','muted');
- for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span','+'+v.cards_added,'historyCount');text(r,'span',v.status_note || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
+ for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing'].includes(v.status)||v.status_note==='Проблема решена')?'—':'+'+v.cards_added,'historyCount');text(r,'span',v.status_note || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
  const footer=text(el,'div','','detailFooter');const a=text(footer,'div','','actions');
  button(a,'Отметить посещение',()=>visitForm(p),'primary');
  button(a,selected.includes(p.id)?'✓ В маршруте':'＋ В маршрут',()=>toggle(p));
@@ -259,6 +263,32 @@ function visitForm(p){
   save.disabled=false;
   save.style.visibility='visible';
  },'visitChoice '+(i===0?'refilled':i===1?'enough':i===2?'empty':'damaged')));
+}
+
+
+async function resolveProblem(p){
+ if(saving)return;
+ const keepTab=tab!=='map';
+ saving=true;
+ const warningButton=$('detail').querySelector('.resolveProblem');
+ if(warningButton){warningButton.disabled=true;warningButton.textContent='Сохраняем…'}
+ try{
+  const headers={apikey:key,'Content-Type':'application/json','Authorization':'Bearer '+sessionToken};
+  const r=await fetch(base+'/functions/v1/swift-worker',{method:'POST',headers,body:JSON.stringify({pharmacy_id:p.id,status:'enough',cards_added:0,status_note:'Проблема решена'})});
+  if(r.status===401&&sessionToken){clearSession();showLogin('Сессия истекла. Войдите снова.');return}
+  if(r.status===403||r.status===401){accessCode='';notice('Не удалось подтвердить доступ. Перезайдите в приложение.');return}
+  if(!r.ok)throw Error('Ошибка сервера: '+r.status);
+  const result=await r.json();
+  if(!result.success)throw Error('Запись не подтверждена');
+  if(result.token){sessionToken=result.token;try{localStorage.setItem('mda_volunteer_session_v1',sessionToken)}catch(e){}}
+  notice('Проблема отмечена как решённая');
+  await load();
+  const updated=pharmacies.find(x=>x.id===p.id);
+  if(updated)show(updated,false,keepTab);
+ }catch(e){
+  notice(e instanceof TypeError?'Ошибка подключения. Проверьте историю перед повтором.':'Не удалось сохранить решение проблемы.');
+  if(warningButton){warningButton.disabled=false;warningButton.textContent='Проблема решена'}
+ }finally{saving=false;}
 }
 
 function markers(fit=false){const baseSize=Math.max(11,Math.min(19,11+(map.getZoom()-10)*2));layer.clearLayers();const bounds=[];for(const p of filteredPharmacies()){if(!valid(p))continue;const pos=[p.latitude,p.longitude];bounds.push(pos);const c=color(p);const cross=c==='#111111';const size=baseSize+(cross||c==='#c33'||c==='#bc7500'?4:0);const symbol=cross?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="white" stroke-width="8" stroke-linecap="round"/><path d="M5 5L19 19M19 5L5 19" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>':'';L.marker(pos,{zIndexOffset:cross?2000:(c==='#c33'||c==='#bc7500'?1000:0),icon:L.divIcon({className:'',html:'<div class="dot '+(selected.includes(p.id)?'picked ':'')+(cross?'cross':'')+'" style="background:'+c+'">'+symbol+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(layer).on('click',()=>show(p));}if(fit&&bounds.length)map.fitBounds(bounds,{padding:[35,80],maxZoom:14});$('routeLabel').textContent='Маршрут'+(selected.length?' · '+selected.length:'')}
