@@ -137,6 +137,83 @@ body.detailInputFocused #detail.visitMode .detailFooter button{display:block!imp
 #loginError{min-height:20px;color:#b91c1c;font-size:13px;margin:0 0 8px}
 #loginButton{width:100%}
 body:not(.authenticated) #app{visibility:hidden}
+
+/* Resolution follow-up: keep the quantity field directly below the two choices. */
+#detail.visitMode .detailScroll.visitScroll{
+  justify-content:flex-start!important;
+  align-items:stretch!important;
+}
+#detail.visitMode .resolutionFields{
+  position:relative!important;
+  inset:auto!important;
+  order:3!important;
+  align-self:stretch!important;
+  flex:0 0 64px!important;
+  width:auto!important;
+  min-width:0!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  height:64px!important;
+  margin:0!important;
+  padding:4px 0!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  overflow:visible!important;
+  transform:none!important;
+  visibility:visible!important;
+  opacity:1!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#detail.visitMode .resolutionFields label{
+  display:block!important;
+  flex:0 0 auto!important;
+  margin:0 0 4px!important;
+  font-size:13px!important;
+  line-height:1.15!important;
+}
+#detail.visitMode .resolutionFields input{
+  display:block!important;
+  position:static!important;
+  flex:0 0 40px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  height:40px!important;
+  margin:0!important;
+  padding:7px 10px!important;
+  box-sizing:border-box!important;
+  font-size:16px!important;
+  line-height:1.2!important;
+}
+#detail.visitMode .resolutionFields .resolutionEmptyNote{
+  display:block!important;
+  margin:0!important;
+  padding:8px 0!important;
+}
+/* When the quantity input is focused, float this row above the keyboard. */
+body.detailInputFocused #detail.visitMode .resolutionFields{
+  position:fixed!important;
+  inset:auto 12px auto 12px!important;
+  bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 76px)!important;
+  z-index:2147483000!important;
+  width:auto!important;
+  max-width:516px!important;
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  margin:0 auto!important;
+  padding:7px 12px!important;
+  background:#fff!important;
+  border:1px solid #d5e0da!important;
+  border-radius:14px!important;
+  box-shadow:0 4px 22px #0003!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
