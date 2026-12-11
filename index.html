@@ -503,6 +503,59 @@ body.detailInputFocused #app>nav{
   display:none!important;
 }
 
+
+/* v45: coordinated map chrome + refined, consistent motion. */
+#markerLegend,
+#locate,
+#map .leaflet-top.leaflet-left{
+  transition:opacity 280ms cubic-bezier(.2,0,0,1),
+             transform 280ms cubic-bezier(.2,0,0,1),
+             filter 280ms ease!important;
+  will-change:opacity,transform;
+}
+body.uiChromeHidden #markerLegend{
+  opacity:0!important;
+  transform:translate3d(0,-8px,0) scale(.985)!important;
+  pointer-events:none!important;
+}
+body.uiChromeHidden #locate,
+body.uiChromeHidden #map .leaflet-top.leaflet-left{
+  opacity:0!important;
+  transform:translate3d(0,-5px,0) scale(.96)!important;
+  pointer-events:none!important;
+}
+#markerLegend{
+  background:rgba(255,255,255,.92)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.25);
+  backdrop-filter:blur(16px) saturate(1.25);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 8px 28px rgba(25,42,34,.12),0 1px 3px rgba(25,42,34,.06)!important;
+}
+#locate,
+#map .leaflet-top.leaflet-left .leaflet-control-zoom{
+  border:1px solid rgba(28,52,40,.10)!important;
+  border-radius:14px!important;
+  overflow:hidden;
+  box-shadow:0 6px 20px rgba(25,42,34,.14)!important;
+}
+#locate{
+  background:rgba(255,255,255,.94)!important;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+#detail{
+  box-shadow:0 18px 54px rgba(13,28,20,.22),0 2px 8px rgba(13,28,20,.08)!important;
+  border:1px solid rgba(25,45,34,.08);
+}
+#detail.swipeDismiss{
+  transition:transform 360ms cubic-bezier(.2,0,0,1),opacity 360ms cubic-bezier(.2,0,0,1)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #markerLegend,#locate,#map .leaflet-top.leaflet-left,#detail.swipeDismiss{
+    transition-duration:1ms!important;
+  }
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -530,22 +583,17 @@ function syncOverlayLayout(){
   const detailOpen=!$('detail').hidden;
   const overlayOpen=!$('visitOverlay').hidden;
   const suppressLegend=(tab==='route'||keyboardOpen||detailOpen||overlayOpen);
+  const chromeHidden=(keyboardOpen||detailOpen||overlayOpen||tab==='route');
+  document.body.classList.toggle('uiChromeHidden',chromeHidden);
 
-  // Measure the legend before toggling its visibility so controls never use a
-  // temporary zero height and then jump on the MutationObserver's next pass.
-  const previousHidden=legend.hidden;
-  const previousVisibility=legend.style.visibility;
+  // Keep the legend in layout and fade it instead of toggling [hidden].
+  // This lets the legend and map controls return together without a delayed pop-in.
   legend.hidden=false;
-  legend.style.visibility='hidden';
   legend.style.top=(stageRect.top+10)+'px';
   legend.style.left=(stageRect.left+(compact?6:10))+'px';
   legend.style.right=(window.innerWidth-stageRect.right+(compact?6:10))+'px';
   const legendHeight=legend.getBoundingClientRect().height;
-  legend.hidden=previousHidden;
-  legend.style.visibility=previousVisibility;
-
-  legend.hidden=suppressLegend;
-  $('locate').hidden=(tab!=='map'||keyboardOpen||detailOpen||overlayOpen);
+  $('locate').hidden=(tab!=='map');
   const legendBottom=stageRect.top+10+legendHeight;
   const detailTop=(detailOpen||keyboardOpen||overlayOpen)?0:Math.max(0,legendBottom-stageRect.top+8);
   $('detail').style.top=detailTop+'px';
@@ -1063,6 +1111,7 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
   const dismissThreshold=Math.max(108,card.offsetWidth*0.28);
   if(g.drag&&Math.abs(g.dx)>=dismissThreshold&&Math.abs(g.dx)>Math.abs(g.dy)*1.4&&!saving&&card.firstElementChild===g.child){
    card.classList.add('swipeLeaving');
+   document.body.classList.remove('uiChromeHidden');
    card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.82)`;card.style.opacity='0';
    setTimeout(()=>{if(card.classList.contains('swipeLeaving')&&card.firstElementChild===g.child)closePharmacyCard();},360);
   }else reset();
