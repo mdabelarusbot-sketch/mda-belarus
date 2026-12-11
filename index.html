@@ -481,7 +481,7 @@ body.detailInputFocused #markerLegend{display:none!important}
 <button type="button" class="legend-filter" data-filter="yellow" aria-pressed="true"><i class="legend-dot" style="background:#bc7500"></i><span>10–24</span></button>
 <button type="button" class="legend-filter" data-filter="red" aria-pressed="true"><i class="legend-dot" style="background:#c33"></i><span>От 25 / пустой</span></button>
 <button type="button" class="legend-filter" data-filter="noHistory" aria-pressed="true"><i class="legend-dot" style="background:#77838b"></i><span>Нет истории</span></button>
-<button type="button" class="legend-filter" data-filter="replacement" aria-pressed="true"><i class="crossLegend">×</i><span>Проблемы с боксом</span></button>
+<button type="button" class="legend-filter" data-filter="replacement" aria-pressed="true"><i class="crossLegend">×</i><span>Есть проблема</span></button>
 </div><button id="locate" aria-label="Моё местоположение">⌖</button><button id="overdue" style="position:absolute;z-index:400;bottom:30px;left:12px;background:white;box-shadow:0 2px 12px #0003">Давно не посещались</button><div id="detail" hidden></div><div id="panel" hidden></div><div id="notice" hidden role="status"></div></main><nav><button data-tab="map" class="active"><span>⌖</span>Карта</button><button data-tab="list"><span>☰</span>Аптеки</button><button data-tab="route"><span>↝</span><b id="routeLabel">Маршрут</b></button></nav></div><div id="visitOverlay" hidden></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const base='https://muthkdifrmrstjc woxhj.supabase.co'.replace(' ','');
 const key='sb_publishable_dSxySMPxsn2Q23bmY205Og_FlrzH4FJ';
@@ -520,8 +520,19 @@ const layoutObserver=new MutationObserver(()=>syncOverlayLayout());
 
 
 let listSearchValue='';
-function markerCategory(p){if(activeProblem(p))return 'replacement';const v=history(p)[0];if(!v)return 'noHistory';if(v.status==='empty')return 'red';const age=days(p);return age<10?'green':age<25?'yellow':'red'}
-function filteredPharmacies(){return visiblePharmacies().filter(p=>markerFilters[markerCategory(p)])}
+function markerCategory(p){
+ const v=refillVisit(p);
+ if(!v)return 'noHistory';
+ if(v.status==='empty')return 'red';
+ const age=refillAge(v);
+ return age<10?'green':age<25?'yellow':'red';
+}
+function filteredPharmacies(){
+ return visiblePharmacies().filter(p=>
+  markerFilters[markerCategory(p)] ||
+  (activeProblem(p)&&markerFilters.replacement)
+ );
+}
 function syncMarkerFilterControls(){document.querySelectorAll('.legend-filter button[data-filter],.legend-filter[data-filter]').forEach(x=>{const key=x.dataset.filter;if(key in markerFilters)x.setAttribute('aria-pressed',String(markerFilters[key]));});}
 function setMarkerFilter(key){if(!(key in markerFilters))return;markerFilters[key]=!markerFilters[key];syncMarkerFilterControls();markers();if(tab==='list')panel();}
 document.addEventListener('click',e=>{const b=e.target.closest('#markerLegend button[data-filter]');if(b)setMarkerFilter(b.dataset.filter);});
@@ -532,7 +543,7 @@ function applyFilters(){current=null;$('detail').hidden=true;updateFilters();upd
 $('cityFilter').onchange=()=>{cityFilter=$('cityFilter').value;districtFilter='';applyFilters()};$('districtFilter').onchange=()=>{districtFilter=$('districtFilter').value;applyFilters()};updateFilters();syncOverlayLayout();
 function text(parent,tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;parent.append(e);return e}function button(parent,s,fn,cls){const b=text(parent,'button',s,cls);b.onclick=fn;return b}function notice(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,4500)}async function get(path){let all=[];for(let offset=0;;offset+=500){const r=await fetch(base+'/rest/v1/'+path+'&limit=500&offset='+offset,{headers:{apikey:key}});if(!r.ok)throw Error('HTTP '+r.status);const rows=await r.json();all.push(...rows);if(rows.length<500)return all;}}
 const history=p=>visits.filter(v=>v.pharmacy_id===p.id);
-const labels={refilled:'Пополнен',enough:'Визиток достаточно',empty:'Бокс пуст',damaged:'Проблемы с боксом',missing:'Проблемы с боксом'};
+const labels={refilled:'Пополнен',enough:'Визиток достаточно',empty:'Бокс пуст',damaged:'Есть проблема',missing:'Есть проблема'};
 function activeProblem(p){
  const rows=history(p);
  const issue=rows.find(v=>['damaged','missing'].includes(v.status));
@@ -544,12 +555,11 @@ function activeProblem(p){
 function days(p){const v=history(p)[0];return v?Math.max(0,Math.floor((Date.now()-Date.parse(v.visited_at))/86400000)):Infinity}
 function color(p){
  if(activeProblem(p))return '#111111';
- const v=history(p)[0];if(!v)return '#77838b';if(v.status==='empty')return '#c33';
- return days(p)<10?'#21854c':days(p)<25?'#bc7500':'#c33';
+ return refillColor(p);
 }
 function state(p){
  const issue=activeProblem(p);
- if(issue)return (issue.status_note&&issue.status_note.trim()?issue.status_note.trim():'Проблемы с боксом')+' · проблема не решена';
+ if(issue)return displayProblemNote(issue.status_note);
  const v=history(p)[0];if(!v)return 'Проверок пока нет';
  const label=v.status_note==='Проблема решена'?'Проблема решена':(labels[v.status]||v.status);
  return label+' · '+days(p)+' дн. назад';
@@ -574,13 +584,14 @@ function refillColor(p){
  const age=refillAge(v);
  return age<10?'#21854c':age<25?'#bc7500':'#c33';
 }
+function displayProblemNote(note){const value=(note||'').trim();return ['проблемы с боксом','есть проблема',''].includes(value.toLowerCase())?'Есть проблема':value;}
 function issueState(p){
  const issue=activeProblem(p);
  if(!issue)return '';
  const note=(issue.status_note||'').trim();
- return note&&note.toLowerCase()!=='проблемы с боксом'
-  ?'Проблемы с боксом · '+note
-  :'Проблемы с боксом';
+ return note&&!['проблемы с боксом','есть проблема'].includes(note.toLowerCase())
+  ?'Есть проблема · '+note
+  :'Есть проблема';
 }
 function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p){if(selected.includes(p.id))selected=selected.filter(x=>x!==p.id);else if(selected.length<15&&valid(p))selected.push(p.id);else return notice('Можно выбрать до 15 аптек с координатами');markers();if(tab==='route'||tab==='list')panel();else if(current)show(current)}
 function show(p,center=false,keepTab=false){
@@ -604,14 +615,14 @@ function show(p,center=false,keepTab=false){
   const warning=text(body,'div','','boxWarning');
   const issueFrame=text(warning,'div','','warningIssueFrame');
   text(issueFrame,'span','⚠','warningIssueIcon');
-  text(issueFrame,'strong',(unresolvedIssue.status_note&&unresolvedIssue.status_note.trim()?unresolvedIssue.status_note.trim():'Проблемы с боксом'),'warningIssueText');
+  text(issueFrame,'strong',displayProblemNote(unresolvedIssue.status_note),'warningIssueText');
   text(warning,'div','Проблема решена?','resolveQuestionText');
   const answer=text(warning,'div','','resolveAnswers');
   button(answer,'Да',()=>resolutionForm(p),'resolveYes');
  }else{const st=text(body,'p',state(p));st.style.color=color(p);st.style.fontWeight='700';}
  const d=text(body,'details','');text(d,'summary','История посещений');
  const h=history(p);if(!h.length)text(d,'p','Записей нет','muted');
- for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing'].includes(v.status)||v.status_note==='Проблема решена')?'—':'+'+v.cards_added,'historyCount');text(r,'span',v.status_note || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
+ for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing'].includes(v.status)||v.status_note==='Проблема решена')?'—':'+'+v.cards_added,'historyCount');text(r,'span',(['damaged','missing'].includes(v.status)?displayProblemNote(v.status_note):v.status_note) || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
  const footer=text(el,'div','','detailFooter');const a=text(footer,'div','','actions');
  button(a,'Отметить посещение',()=>visitForm(p),'primary');
  button(a,selected.includes(p.id)?'✓ В маршруте':'＋ В маршрут',()=>toggle(p));
@@ -652,7 +663,7 @@ function visitForm(p){
  text(body,'h2',p.address);
 
  const choices=text(body,'div','','visitChoices');
- const options=[['refilled','Пополнен'],['enough','Достаточно'],['empty','Бокс пуст'],['damaged','Проблемы с боксом']];
+ const options=[['refilled','Пополнен'],['enough','Достаточно'],['empty','Бокс пуст'],['damaged','Есть проблема']];
  let selectedStatus='';
  let count=null;
 
@@ -697,8 +708,9 @@ function visitForm(p){
    if(result.token){sessionToken=result.token;try{localStorage.setItem('mda_volunteer_session_v1',sessionToken)}catch(e){}}
    if(selectedStatus==='refilled'||selectedStatus==='enough')serviceThanks();
    else notice('Посещение сохранено');
-   show(p,false,keepTab);
    await load();
+   const refreshed=pharmacies.find(x=>x.id===p.id);
+   if(refreshed)show(refreshed,false,keepTab);
   }catch(e){
    msg.textContent=e instanceof TypeError?'Ошибка подключения. Проверьте историю перед повтором.':'Не удалось сохранить посещение. Проверьте историю.';
   }finally{
@@ -725,7 +737,7 @@ function visitForm(p){
    text(form,'label','Опишите проблему (необязательно)');
    count=document.createElement('input');
    count.type='text';count.maxLength=160;count.placeholder='Например: отклеился';
-   count.setAttribute('aria-label','Описание проблемы с боксом');
+   count.setAttribute('aria-label','Описание проблемы');
    form.append(count);
   }
   save.disabled=false;
