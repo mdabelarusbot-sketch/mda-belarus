@@ -473,18 +473,27 @@ body.detailInputFocused #markerLegend{display:none!important}
 }
 
 
-/* Swipe-dismiss animation: only horizontal card movement; keep vertical scrolling native. */
+/* Horizontal swipe-to-dismiss: only the pharmacy info card moves; vertical scroll is untouched. */
 #detail.swipeDismiss{
-  touch-action:pan-y!important;
-  will-change:transform,opacity;
-  transition:transform 220ms cubic-bezier(.2,.75,.25,1),opacity 220ms ease!important;
+ touch-action:pan-y!important;
+ will-change:transform,opacity;
+ transition:transform 240ms cubic-bezier(.22,.72,.24,1),opacity 240ms ease!important;
 }
-#detail.swipeDismiss.swipeDragging{
-  transition:none!important;
-  user-select:none;
+#detail.swipeDismiss.swipeDragging{transition:none!important;user-select:none}
+#detail.swipeDismiss.swipeLeaving{pointer-events:none!important}
+
+
+/* v41: give pharmacy and visit cards an even breathing space from the stage edges. */
+#detail{
+  top:10px!important;
+  right:12px!important;
+  bottom:12px!important;
+  left:12px!important;
+  border-radius:20px!important;
+  box-shadow:0 4px 24px rgba(0,0,0,.18)!important;
 }
-#detail.swipeDismiss.swipeLeaving{
-  pointer-events:none!important;
+@media(min-width:560px){
+  #detail{top:12px!important;right:14px!important;bottom:14px!important;left:14px!important}
 }
 
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
@@ -497,62 +506,7 @@ body.detailInputFocused #markerLegend{display:none!important}
 <button type="button" class="legend-filter" data-filter="red" aria-pressed="true"><i class="legend-dot" style="background:#c33"></i><span>От 25 / пустой</span></button>
 <button type="button" class="legend-filter" data-filter="noHistory" aria-pressed="true"><i class="legend-dot" style="background:#77838b"></i><span>Нет истории</span></button>
 <button type="button" class="legend-filter" data-filter="replacement" aria-pressed="true"><i class="crossLegend">×</i><span>Есть проблема</span></button>
-</div><button id="locate" aria-label="Моё местоположение">⌖</button><button id="overdue" style="position:absolute;z-index:400;bottom:30px;left:12px;background:white;box-shadow:0 2px 12px #0003">Давно не посещались</button><div id="detail" hidden></div><div id="panel" hidden></div><div id="notice" hidden role="status"></div></main><nav><button data-tab="map" class="active"><span>⌖</span>Карта</button><button data-tab="list"><span>☰</span>Аптеки</button><button data-tab="route"><span>↝</span><b id="routeLabel">Маршрут</b></button></nav></div><div id="visitOverlay" hidden></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
-/* Horizontal swipe-to-dismiss for pharmacy info cards only. Vertical scrolling is untouched. */
-(()=>{
- const el=$('detail');
- let startX=0,startY=0,lastX=0,lastY=0,pointerId=null,tracking=false,dragging=false;
- const threshold=76;
- const reset=()=>{
-  tracking=false;dragging=false;pointerId=null;
-  el.classList.remove('swipeDragging');
-  el.style.transform='';
-  el.style.opacity='';
- };
- el.addEventListener('pointerdown',e=>{
-  if(!el.classList.contains('swipeDismiss')||el.hidden||e.pointerType==='mouse')return;
-  if(e.target.closest('button,input,textarea,select,a,[contenteditable="true"]'))return;
-  startX=lastX=e.clientX;startY=lastY=e.clientY;
-  pointerId=e.pointerId;tracking=true;dragging=false;
- },{passive:true});
- el.addEventListener('pointermove',e=>{
-  if(!tracking||e.pointerId!==pointerId)return;
-  lastX=e.clientX;lastY=e.clientY;
-  const dx=lastX-startX,dy=lastY-startY;
-  if(!dragging){
-   if(Math.abs(dy)>Math.abs(dx)*1.15&&Math.abs(dy)>8){reset();return;}
-   if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.25)dragging=true;
-  }
-  if(dragging){
-   el.classList.add('swipeDragging');
-   el.style.transform=`translate3d(${dx}px,0,0)`;
-   el.style.opacity=String(Math.max(.45,1-Math.abs(dx)/520));
-  }
- },{passive:true});
- const finish=e=>{
-  if(!tracking||(e&&e.pointerId!==pointerId))return;
-  const dx=lastX-startX,dy=lastY-startY;
-  const dismiss=dragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.35;
-  tracking=false;pointerId=null;
-  if(dismiss){
-   el.classList.remove('swipeDragging');
-   el.classList.add('swipeLeaving');
-   const direction=dx>0?1:-1;
-   el.style.transform=`translate3d(${direction*110}vw,0,0)`;
-   el.style.opacity='0';
-   setTimeout(closePharmacyCard,220);
-  }else{
-   el.classList.remove('swipeDragging');
-   el.style.transform='';
-   el.style.opacity='';
-  }
-  dragging=false;
- };
- el.addEventListener('pointerup',finish,{passive:true});
- el.addEventListener('pointercancel',()=>{if(tracking)reset()},{passive:true});
-})();
-
-</script><script>
+</div><button id="locate" aria-label="Моё местоположение">⌖</button><button id="overdue" style="position:absolute;z-index:400;bottom:30px;left:12px;background:white;box-shadow:0 2px 12px #0003">Давно не посещались</button><div id="detail" hidden></div><div id="panel" hidden></div><div id="notice" hidden role="status"></div></main><nav><button data-tab="map" class="active"><span>⌖</span>Карта</button><button data-tab="list"><span>☰</span>Аптеки</button><button data-tab="route"><span>↝</span><b id="routeLabel">Маршрут</b></button></nav></div><div id="visitOverlay" hidden></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const base='https://muthkdifrmrstjc woxhj.supabase.co'.replace(' ','');
 const key='sb_publishable_dSxySMPxsn2Q23bmY205Og_FlrzH4FJ';
 const $=id=>document.getElementById(id);let pharmacies=[],visits=[],selected=[],current=null,tab='map',position=null,noticeTimer;const map=L.map('map').setView([53.90,27.566],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);const layer=L.layerGroup().addTo(map);let me;
@@ -680,7 +634,7 @@ function show(p,center=false,keepTab=false){
  }
  current=p;
  if(!keepTab&&tab!=='map')switchTab('map',false);
- const el=$('detail');closeVisitOverlay();el.classList.remove('editing','visitMode','swipeLeaving','swipeDragging');el.classList.add('swipeDismiss');el.style.transform='';el.style.opacity='';el.hidden=false;
+ const el=$('detail');closeVisitOverlay();el.classList.remove('editing','visitMode','swipeLeaving','swipeDragging');el.classList.add('swipeDismiss');el._swipeClose=closePharmacyCard;el.style.transform='';el.style.opacity='';el.hidden=false;
  $('overdue').hidden=tab!=='map';el.replaceChildren();
  const top=text(el,'div','','detailHeader');
  text(top,'small','ПР '+p.pr_number+' · '+p.name);
@@ -727,8 +681,12 @@ syncViewport();window.addEventListener('resize',syncViewport);if(window.visualVi
 
 function visitForm(p){
  if(saving)return;
- const el=$('detail');el.classList.remove('swipeDismiss','swipeDragging','swipeLeaving');el.style.transform='';el.style.opacity='';
+ const el=$('detail');
  const keepTab=tab==='list';
+ el.classList.remove('swipeLeaving','swipeDragging');
+ el.classList.add('swipeDismiss');
+ el._swipeClose=()=>show(p,false,keepTab);
+ el.style.transform='';el.style.opacity='';
  closeVisitOverlay();
  el.classList.remove('editing');
  el.classList.add('visitMode');
@@ -828,8 +786,12 @@ function visitForm(p){
 
 function resolutionForm(p){
  if(saving)return;
- const el=$('detail');el.classList.remove('swipeDismiss','swipeDragging','swipeLeaving');el.style.transform='';el.style.opacity='';
+ const el=$('detail');
  const keepTab=tab==='list';
+ el.classList.remove('swipeLeaving','swipeDragging');
+ el.classList.add('swipeDismiss');
+ el._swipeClose=()=>show(p,false,keepTab);
+ el.style.transform='';el.style.opacity='';
  closeVisitOverlay();
  el.classList.remove('editing');
  el.classList.add('visitMode');
@@ -1045,4 +1007,60 @@ $('loginForm').addEventListener('submit',async e=>{
 
 let thanksTimer,thanksHideTimer;
 function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createElement('div');el.id='serviceThanks';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.append(el);}clearTimeout(thanksTimer);clearTimeout(thanksHideTimer);el.replaceChildren();const hands=text(el,'div','','thanksHands');hands.innerHTML='<img alt="" src="data:image/png;base64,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">';hands.setAttribute('aria-hidden','true');const copy=text(el,'div','','thanksCopy');text(copy,'strong','Спасибо за служение!');text(copy,'div','Возможно, одна из этих визиток спасёт чью-то жизнь.','thanksMessage');el.hidden=false;el.classList.remove('visible');el.style.transition='none';void el.offsetWidth;el.style.transition='';void el.offsetWidth;el.classList.add('visible');thanksTimer=setTimeout(()=>{el.classList.remove('visible');thanksHideTimer=setTimeout(()=>{el.hidden=true;},500);},5000);}
+
+
+/* Horizontal swipe-to-dismiss for pharmacy info cards only. Vertical scrolling remains native. */
+(()=>{
+ const card=$('detail');
+ let startX=0,startY=0,lastX=0,lastY=0,pointerId=null,tracking=false,dragging=false;
+ const threshold=76;
+ function reset(){
+  tracking=false;dragging=false;pointerId=null;
+  card.classList.remove('swipeDragging');
+  card.style.transform='';
+  card.style.opacity='';
+ }
+ card.addEventListener('pointerdown',e=>{
+  if(!card.classList.contains('swipeDismiss')||card.hidden||e.pointerType==='mouse')return;
+  if(e.target.closest('button,input,textarea,select,a,[contenteditable="true"]'))return;
+  startX=lastX=e.clientX;startY=lastY=e.clientY;
+  pointerId=e.pointerId;tracking=true;dragging=false;
+ },{passive:true});
+ card.addEventListener('pointermove',e=>{
+  if(!tracking||e.pointerId!==pointerId)return;
+  lastX=e.clientX;lastY=e.clientY;
+  const dx=lastX-startX,dy=lastY-startY;
+  if(!dragging){
+   if(Math.abs(dy)>Math.abs(dx)*1.1&&Math.abs(dy)>8){reset();return;}
+   if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2)dragging=true;
+  }
+  if(dragging){
+   card.classList.add('swipeDragging');
+   card.style.transform=`translate3d(${dx}px,0,0)`;
+   card.style.opacity=String(Math.max(.45,1-Math.abs(dx)/520));
+  }
+ },{passive:true});
+ function finish(e){
+  if(!tracking||(e&&e.pointerId!==pointerId))return;
+  const dx=lastX-startX,dy=lastY-startY;
+  const dismiss=dragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.25;
+  tracking=false;pointerId=null;
+  if(dismiss){
+   card.classList.remove('swipeDragging');
+   card.classList.add('swipeLeaving');
+   card.style.transform=`translate3d(${dx>0?110:-110}vw,0,0)`;
+   card.style.opacity='0';
+   const closeAction=card._swipeClose||closePharmacyCard;
+   setTimeout(closeAction,240);
+  }else{
+   card.classList.remove('swipeDragging');
+   card.style.transform='';
+   card.style.opacity='';
+  }
+  dragging=false;
+ }
+ card.addEventListener('pointerup',finish,{passive:true});
+ card.addEventListener('pointercancel',reset,{passive:true});
+})();
+
 </script></body></html>
