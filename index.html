@@ -477,7 +477,7 @@ body.detailInputFocused #markerLegend{display:none!important}
 #detail.swipeDismiss{
  touch-action:pan-y!important;
  will-change:transform,opacity;
- transition:transform 360ms cubic-bezier(.2,.72,.22,1),opacity 360ms ease!important;
+ transition:transform 250ms cubic-bezier(.22,.72,.22,1),opacity 250ms ease!important;
 }
 #detail.swipeDismiss .detailScroll{touch-action:pan-y!important}
 #detail.swipeDismiss.swipeDragging{transition:none!important;user-select:none}
@@ -1787,6 +1787,19 @@ nav button span{font-size:21px}
  background:#F1F0F3!important;color:#666873!important;border:1px solid #E1E0E5!important;
 }
 
+
+/* v69: synchronized layered swipe transition; underlay is hidden until the visit card moves. */
+#detailSwipeUnderlay{
+ box-sizing:border-box!important;
+ border-radius:20px!important;
+ box-shadow:0 4px 24px rgba(0,0,0,.18)!important;
+ background:#FFFFFF!important;
+ will-change:transform,opacity!important;
+}
+#detail.swipeLeaving{
+ will-change:transform,opacity!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -2048,6 +2061,7 @@ function addPharmacyToRoute(p,btn){
  },400);
 }
 function closePharmacyCard(){
+ clearSwipeUnderlay();
  const el=$('detail');
  current=null;
  closeVisitOverlay();
@@ -2059,6 +2073,7 @@ function closePharmacyCard(){
  syncOverlayLayout();
 }
 function show(p,center=false,keepTab=false){
+ clearSwipeUnderlay();
  if(!visiblePharmacies().some(x=>x.id===p.id)){
   cityFilter=p.city||'';districtFilter=p.district||'';updateFilters();updateStatus();markers();
  }
@@ -2115,9 +2130,41 @@ function syncViewport(){
 function closeVisitOverlay(){const overlay=$('visitOverlay');if(!overlay.hidden){if(overlay.contains(document.activeElement))document.activeElement.blur();$('stage').append($('detail'));overlay.hidden=true;document.body.classList.remove('visitKeyboard');syncViewport();}}
 syncViewport();window.addEventListener('resize',syncViewport);if(window.visualViewport){visualViewport.addEventListener('resize',syncViewport);visualViewport.addEventListener('scroll',syncViewport);}document.addEventListener('focusin',e=>{if(e.target.matches('#detail input'))document.body.classList.add('detailInputFocused');syncViewport();});document.addEventListener('focusout',e=>{if(e.target.matches('#detail input'))document.body.classList.remove('detailInputFocused');setTimeout(syncViewport,100);});
 
+function makeSwipeUnderlay(){
+ const source=$('detail');
+ const old=document.getElementById('detailSwipeUnderlay');
+ if(old)old.remove();
+ if(source.hidden||!source.firstElementChild)return;
+ const rect=source.getBoundingClientRect();
+ const clone=source.cloneNode(true);
+ clone.id='detailSwipeUnderlay';
+ clone.setAttribute('aria-hidden','true');
+ clone.style.cssText='position:fixed!important;z-index:1099!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;transform:scale(.965)!important;transform-origin:center center!important;opacity:.82!important;transition:none!important;';
+ clone.style.top=rect.top+'px';clone.style.left=rect.left+'px';
+ clone.style.width=rect.width+'px';clone.style.height=rect.height+'px';
+ // Copy computed styles so the snapshot looks exactly like the real pharmacy card,
+ // even though its descendants no longer match the #detail selector.
+ const originals=[source,...source.querySelectorAll('*')];
+ const copies=[clone,...clone.querySelectorAll('*')];
+ originals.forEach((node,i)=>{
+  const copy=copies[i];if(!copy)return;
+  const cs=getComputedStyle(node);
+  for(let j=0;j<cs.length;j++){
+   const prop=cs[j];
+   if(prop==='position'||prop==='z-index'||prop==='transform'||prop==='opacity')continue;
+   copy.style.setProperty(prop,cs.getPropertyValue(prop));
+  }
+ });
+ document.body.append(clone);
+}
+function clearSwipeUnderlay(){
+ const layer=document.getElementById('detailSwipeUnderlay');
+ if(layer)layer.remove();
+}
 function visitForm(p){
  if(saving)return;
  const el=$('detail');
+ makeSwipeUnderlay();
  const sourceTab=tab;
  const routeSnapshot=[...selected];
  const keepTab=sourceTab!=='map';
@@ -2510,16 +2557,30 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
   if(g.drag&&Math.abs(g.dx)>=dismissThreshold&&Math.abs(g.dx)>Math.abs(g.dy)*1.4&&!saving&&card.firstElementChild===g.child){
    card.classList.add('swipeLeaving');
    document.body.classList.remove('uiChromeHidden');
-   card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.82)`;card.style.opacity='0';
+   const underlay=document.getElementById('detailSwipeUnderlay');
+   const isVisit=card.classList.contains('visitMode')&&current&&underlay;
+   const duration=250;
+   card.style.transition=`transform ${duration}ms cubic-bezier(.22,.72,.22,1),opacity ${duration}ms ease`;
+   if(isVisit){
+    underlay.style.transition=`transform ${duration}ms cubic-bezier(.22,.72,.22,1),opacity ${duration}ms ease`;
+    requestAnimationFrame(()=>{
+     card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.88)`;
+     card.style.opacity='0';
+     underlay.style.transform='scale(1)';
+     underlay.style.opacity='1';
+    });
+   }else{
+    card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.88)`;
+    card.style.opacity='0';
+   }
    setTimeout(()=>{
     if(card.classList.contains('swipeLeaving')&&card.firstElementChild===g.child){
-     if(card.classList.contains('visitMode')&&current){
-      const pharmacy=current;show(pharmacy,false,tab!=='map');
-      card.style.opacity='0';card.style.transform='translate3d(0,8px,0) scale(.97)';
-      requestAnimationFrame(()=>{card.style.transition='transform .22s ease,opacity .22s ease';card.style.opacity='1';card.style.transform='';setTimeout(()=>{card.style.transition='';},240);});
+     if(isVisit&&current){
+      const pharmacy=current;
+      show(pharmacy,false,tab!=='map');
      }else closePharmacyCard();
     }
-   },360);
+   },duration+20);
   }else reset();
  }
  card.addEventListener('touchstart',start,{passive:true});
