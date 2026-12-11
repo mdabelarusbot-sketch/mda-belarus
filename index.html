@@ -1962,56 +1962,35 @@ nav button span{font-size:21px}
 }
 
 
-/* v74: restore the proven v65 picker click behavior; equal-width triggers without zero-width sizing. */
+/* v75: v67 custom picker interaction, equal controls, content-aware dynamic list sizing. */
 #filters .pickerTrigger[data-picker-for="cityFilter"],
 #filters .pickerTrigger[data-picker-for="districtFilter"]{
- display:flex!important;
- flex:1 1 0!important;
- width:auto!important;
- min-width:0!important;
- box-sizing:border-box!important;
-}
-#filters .pickerTrigger .pickerValue{
- display:block!important;min-width:0!important;overflow:hidden!important;
- text-overflow:ellipsis!important;white-space:nowrap!important;
+ display:flex!important;flex:1 1 0!important;width:auto!important;min-width:0!important;box-sizing:border-box!important;
 }
 #filters select.nativePickerSource{
- position:absolute!important;width:1px!important;height:1px!important;
- opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important;
+ position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;
+ pointer-events:none!important;clip-path:inset(50%)!important;
 }
 #pickerOverlay{
- position:fixed!important;z-index:2147483646!important;
- display:block!important;inset:auto!important;padding:0!important;
- height:auto!important;max-height:none!important;overflow:visible!important;
- pointer-events:auto!important;
+ position:fixed!important;z-index:2147483646!important;display:block!important;
+ inset:0 auto auto 0!important;padding:0!important;height:auto!important;max-height:none!important;
+ overflow:visible!important;pointer-events:auto!important;
 }
 #pickerOverlay[hidden]{display:none!important}
 #pickerOverlay .pickerSheet{
- width:100%!important;max-height:none!important;overflow:visible!important;
- padding:5px!important;background:#FFFFFF!important;
- border:1px solid #DADAE0!important;border-radius:17px!important;
- box-shadow:0 12px 32px rgba(45,46,54,.18)!important;
+ position:relative!important;width:100%!important;box-sizing:border-box!important;padding:7px!important;
+ background:#FFFFFF!important;border:1px solid #DADAE0!important;border-radius:17px!important;
+ box-shadow:0 12px 32px rgba(45,46,54,.18)!important;overflow:hidden!important;
 }
-#pickerOverlay .pickerOptions{
- display:flex!important;flex-direction:column!important;gap:3px!important;
- max-height:min(64vh,560px)!important;overflow-y:auto!important;
- overscroll-behavior:contain!important;padding:0!important;
-}
-#pickerOverlay.districtPicker .pickerOptions,
-#pickerOverlay.cityPicker .pickerOptions{
- max-height:none!important;overflow:visible!important;
-}
+#pickerOverlay .pickerOptions{display:flex!important;flex-direction:column!important;gap:3px!important;padding:0!important;overflow:visible}
 #pickerOverlay .pickerOption{
- display:block!important;width:100%!important;min-height:42px!important;
- padding:9px 13px!important;border:0!important;border-radius:12px!important;
- background:#F1F0F3!important;color:#45474D!important;text-align:left!important;
- white-space:nowrap!important;
- font:500 14px/1.25 var(--dg-font,Inter,system-ui,sans-serif)!important;
- box-shadow:none!important;touch-action:manipulation!important;
+ display:block!important;width:100%!important;min-height:40px!important;box-sizing:border-box!important;
+ padding:9px 13px!important;border:0!important;border-radius:12px!important;background:#F1F0F3!important;
+ color:#45474D!important;text-align:left!important;white-space:nowrap!important;
+ font:500 14px/1.25 var(--dg-font,Inter,system-ui,sans-serif)!important;box-shadow:none!important;
+ touch-action:manipulation!important;
 }
-#pickerOverlay .pickerOption.selected{
- background:#DCE6DF!important;color:#476653!important;font-weight:650!important;
-}
+#pickerOverlay .pickerOption.selected{background:#DCE6DF!important;color:#476653!important;font-weight:650!important}
 
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
@@ -2097,7 +2076,7 @@ function pickerLabel(el){return el.options[el.selectedIndex]?.textContent||'';}
 function syncPicker(el){}
 function closePicker(){if(!pickerOverlay)return;pickerOverlay.classList.remove('pickerOpen');pickerOverlay.hidden=true;pickerTarget=null;}
 function openPicker(el){
- if(!pickerOverlay)return;
+ if(!pickerOverlay||!el)return;
  if(pickerTarget===el&&!pickerOverlay.hidden){closePicker();return;}
  pickerTarget=el;
  pickerOverlay.classList.toggle('districtPicker',el.id==='districtFilter');
@@ -2107,76 +2086,45 @@ function openPicker(el){
   const item=document.createElement('button');item.type='button';item.className='pickerOption';
   item.textContent=option.textContent;
   if(option.value===el.value)item.classList.add('selected');
-  const choose=()=>{el.value=option.value;el.dispatchEvent(new Event('change',{bubbles:true}));closePicker();};
-  // Click is synthesized by Android after touch; do not bind a second pointer handler.
-  item.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();choose();});
+  item.onclick=()=>{el.value=option.value;el.dispatchEvent(new Event('change',{bubbles:true}));closePicker();};
   list.append(item);
  });
  const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
- const r=trigger.getBoundingClientRect();
- const popWidth=el.id==='cityFilter'?Math.max(164,Math.min(196,window.innerWidth-20)):r.width;
- const popLeft=Math.max(10,Math.min(r.left,window.innerWidth-popWidth-10));
- pickerOverlay.style.left=popLeft+'px';
- pickerOverlay.style.top=(r.bottom+7)+'px';
- pickerOverlay.style.width=popWidth+'px';
+ if(!trigger)return;
+ const r=trigger.getBoundingClientRect(),gap=7,edge=10;
+ pickerOverlay.style.width=r.width+'px';
+ pickerOverlay.style.left=Math.max(edge,Math.min(r.left,window.innerWidth-r.width-edge))+'px';
+ pickerOverlay.style.top='0px';pickerOverlay.style.bottom='auto';
  pickerOverlay.hidden=false;
- pickerOverlay.style.pointerEvents='auto';
- requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
-}
-function closePicker(){
- if(!pickerOverlay)return;
- pickerOverlay.classList.remove('pickerOpen');
- pickerOverlay.hidden=true;
- pickerTarget=null;
-}
-function openPicker(el){
- if(!pickerOverlay)return;
- pickerTarget=el;
- pickerOverlay.classList.toggle('districtPicker',el.id==='districtFilter');
- pickerOverlay.classList.toggle('cityPicker',el.id==='cityFilter');
- const list=pickerOverlay.querySelector('.pickerOptions');
- list.replaceChildren();
- [...el.options].forEach(option=>{
-  const item=document.createElement('button');
-  item.type='button';item.className='pickerOption';
-  item.textContent=option.textContent;
-  if(option.value===el.value)item.classList.add('selected');
-  item.onclick=()=>{
-   el.value=option.value;
-   el.dispatchEvent(new Event('change',{bubbles:true}));
-   closePicker();
-  };
-  list.append(item);
- });
- const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
- const r=trigger.getBoundingClientRect();
- const popWidth=r.width;
- const popLeft=Math.max(10,Math.min(r.left,window.innerWidth-popWidth-10));
- pickerOverlay.style.left=popLeft+'px';
- pickerOverlay.style.top=(r.bottom+7)+'px';
- pickerOverlay.style.width=popWidth+'px';
- pickerOverlay.hidden=false;
+ const sheet=pickerOverlay.querySelector('.pickerSheet');
+ const options=list.children.length;
+ const rowHeight=40, rowGap=3, sheetChrome=16;
+ const naturalHeight=options*rowHeight+Math.max(0,options-1)*rowGap+sheetChrome;
+ const below=window.innerHeight-r.bottom-gap-edge;
+ const above=r.top-gap-edge;
+ const placeAbove=naturalHeight>below&&above>below;
+ const available=Math.max(120,placeAbove?above:below);
+ const finalHeight=Math.min(naturalHeight,available);
+ sheet.style.maxHeight=finalHeight+'px';
+ list.style.maxHeight=Math.max(80,finalHeight-sheetChrome)+'px';
+ list.style.overflowY=naturalHeight>available?'auto':'visible';
+ pickerOverlay.style.top=placeAbove?Math.max(edge,r.top-gap-finalHeight)+'px':(r.bottom+gap)+'px';
  requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
 }
 function initPickers(){
  const filters=$('filters');
  ['cityFilter','districtFilter'].forEach(id=>{
-  const el=$(id);
+  const el=$(id);if(!el)return;
   el.classList.add('nativePickerSource');
   const trigger=document.createElement('button');
-  trigger.type='button';
-  trigger.className='pickerTrigger';
-  trigger.dataset.pickerFor=id;
+  trigger.type='button';trigger.className='pickerTrigger';trigger.dataset.pickerFor=id;
   trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron" aria-hidden="true"></span>';
-  // Match the original working v65 activation path: one ordinary click handler.
   trigger.onclick=()=>openPicker(el);
   filters.insertBefore(trigger,el);
  });
- pickerOverlay=document.createElement('div');
- pickerOverlay.id='pickerOverlay';
- pickerOverlay.hidden=true;
+ pickerOverlay=document.createElement('div');pickerOverlay.id='pickerOverlay';pickerOverlay.hidden=true;
  pickerOverlay.innerHTML='<section class="pickerSheet" role="listbox"><div class="pickerOptions"></div></section>';
- document.addEventListener('click',e=>{
+ document.addEventListener('pointerdown',e=>{
   if(!pickerOverlay.hidden&&!pickerOverlay.contains(e.target)&&!e.target.closest('.pickerTrigger'))closePicker();
  });
  window.addEventListener('resize',closePicker);
