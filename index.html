@@ -592,6 +592,103 @@ body.uiChromeHidden #map .leaflet-top.leaflet-left{
   #filters select{min-height:40px;font-size:13px!important;border-radius:14px!important;padding-left:11px!important}
 }
 
+
+/* v47 — unified soft-radius design system and subtle premium finish. */
+:root{
+  --ui-radius-sm:14px;
+  --ui-radius-md:18px;
+  --ui-radius-lg:22px;
+  --ui-radius-xl:26px;
+  --ui-line:rgba(35,68,51,.10);
+  --ui-shadow:0 5px 18px rgba(24,48,35,.075),0 1px 3px rgba(24,48,35,.045);
+  --ui-shadow-raised:0 9px 26px rgba(24,48,35,.12),0 2px 6px rgba(24,48,35,.055);
+}
+/* Consistent shape, without overriding each control's existing color or sizing. */
+button,a.action{
+  border-radius:var(--ui-radius-md);
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color 160ms ease,border-color 160ms ease,
+             box-shadow 180ms ease,transform 180ms cubic-bezier(.2,.7,.2,1);
+}
+button:active,a.action:active{
+  transform:scale(.985);
+}
+button:focus-visible,a:focus-visible{
+  outline-offset:3px;
+}
+/* Pharmacy/list rows: suppress the lingering Android/Chrome tap flash only here. */
+.item>button:first-child{
+  border-radius:var(--ui-radius-lg)!important;
+  -webkit-tap-highlight-color:transparent!important;
+  box-shadow:inset 0 0 0 1px transparent;
+}
+.item>button:first-child:focus:not(:focus-visible){
+  outline:none!important;
+  box-shadow:none!important;
+}
+.item .addRoute,.item .remove{
+  border-radius:var(--ui-radius-md)!important;
+  box-shadow:var(--ui-shadow);
+}
+/* Header filters: matching the soft, rounded legend controls. */
+#filters{
+  border-radius:0 0 var(--ui-radius-xl) var(--ui-radius-xl);
+  box-shadow:0 5px 18px rgba(24,48,35,.055);
+}
+#filters select{
+  border-radius:18px!important;
+  border-color:rgba(42,72,57,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 10px rgba(25,42,34,.055)!important;
+  transition:border-color 180ms ease,box-shadow 180ms ease,background-color 180ms ease;
+}
+/* Cards: a little more depth and consistently generous corners. */
+#detail{
+  border-radius:24px!important;
+  border:1px solid rgba(32,61,45,.075)!important;
+  box-shadow:0 16px 42px rgba(16,35,25,.16),0 3px 9px rgba(16,35,25,.055)!important;
+}
+#detail .detailHeader{
+  border-radius:24px 24px 0 0;
+}
+#detail .detailFooter{
+  border-radius:0 0 24px 24px;
+}
+#visitOverlay #detail.editing{
+  border-radius:24px!important;
+}
+.boxWarning,.resolutionFields,.visitChoices button{
+  border-radius:18px!important;
+}
+#detail .detailFooter button,
+.visitFooter button,
+.actions button{
+  border-radius:18px!important;
+  box-shadow:0 3px 10px rgba(24,48,35,.07);
+}
+/* Utility controls and floating notice share the same visual language. */
+#locate,.leaflet-control-zoom,.close,#notice{
+  border-radius:16px!important;
+}
+#locate,.leaflet-control-zoom{
+  box-shadow:var(--ui-shadow)!important;
+}
+nav button{
+  border-radius:18px!important;
+}
+input,textarea,select{
+  border-radius:16px;
+}
+@media(max-width:390px){
+  #detail{border-radius:22px!important}
+  #detail .detailHeader{border-radius:22px 22px 0 0}
+  #detail .detailFooter{border-radius:0 0 22px 22px}
+  #filters select{border-radius:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  button,a.action{transition:none!important}
+  button:active,a.action:active{transform:none}
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
