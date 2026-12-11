@@ -477,7 +477,7 @@ body.detailInputFocused #markerLegend{display:none!important}
 #detail.swipeDismiss{
  touch-action:pan-y!important;
  will-change:transform,opacity;
- transition:transform 250ms cubic-bezier(.22,.72,.22,1),opacity 250ms ease!important;
+ transition:transform 360ms cubic-bezier(.2,.72,.22,1),opacity 360ms ease!important;
 }
 #detail.swipeDismiss .detailScroll{touch-action:pan-y!important}
 #detail.swipeDismiss.swipeDragging{transition:none!important;user-select:none}
@@ -1525,8 +1525,8 @@ nav button span{font-size:21px}
  box-shadow:var(--dg-shadow-sm)!important;font:600 14px/1.2 var(--dg-font)!important;
 }
 #filters .pickerTrigger[data-picker-for="cityFilter"],
-#filters .pickerTrigger[data-picker-for="districtFilter"]{flex:1!important;min-width:0!important;width:0!important;}
-.pickerValue{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#filters .pickerTrigger[data-picker-for="districtFilter"]{flex:1 1 0;width:0;box-sizing:border-box}
+.pickerValue{flex:1 1 auto;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .pickerChevron{color:var(--dg-muted);font-size:18px;line-height:1}
 #pickerOverlay{
  position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;
@@ -1692,306 +1692,13 @@ nav button span{font-size:21px}
 .warningIssueText[role=button]{cursor:pointer}
 .warningIssueText[role=button]:focus-visible{outline:2px solid #85858F;outline-offset:3px}
 
-
-/* v67: equal-width city/district controls; show all district options at once. */
+/* v67: equal-width city/district pickers with complete labels. */
+#filters{display:flex!important;gap:8px!important}
 #filters .pickerTrigger[data-picker-for="cityFilter"],
-#filters .pickerTrigger[data-picker-for="districtFilter"]{
- flex:1 1 0!important;width:0!important;min-width:0!important;
-}
-#pickerOverlay.districtPicker{
- max-height:none!important;
- overflow:visible!important;
-}
-#pickerOverlay.districtPicker .pickerSheet{
- max-height:none!important;
- overflow:visible!important;
-}
-#pickerOverlay.districtPicker .pickerOptions{
- max-height:none!important;
- overflow:visible!important;
-}
-#pickerOverlay.districtPicker .pickerOption{
- min-height:40px!important;
-}
-
-
-/* v68: compact city list and a usable problem editor above the Android keyboard. */
-#pickerOverlay{
- inset:auto!important;
- display:block!important;
- height:auto!important;
- max-height:none!important;
- padding:0!important;
- background:transparent!important;
-}
-#pickerOverlay.cityPicker{
- max-height:none!important;
- overflow:visible!important;
-}
-#pickerOverlay.cityPicker .pickerSheet,
-#pickerOverlay.cityPicker .pickerOptions{
- max-height:none!important;
- overflow:visible!important;
-}
-#pickerOverlay.cityPicker .pickerOption{
- min-height:44px!important;
- white-space:nowrap!important;
- overflow:visible!important;
-}
-#pickerOverlay .pickerSheet{width:100%!important;box-sizing:border-box!important}
-#detail .warningIssueFrame{cursor:pointer!important}
-#detail .warningIssueFrame:focus-visible{outline:2px solid #85858F!important;outline-offset:3px!important}
-#detail.problemEditing .problemNoteEditor{
- position:fixed!important;
- z-index:2147483100!important;
- left:12px!important;
- right:12px!important;
- bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 10px)!important;
- width:auto!important;
- max-width:516px!important;
- margin:0 auto!important;
- padding:12px!important;
- box-sizing:border-box!important;
- display:flex!important;
- flex-direction:column!important;
- gap:9px!important;
- background:#FFFFFF!important;
- border:1px solid #DADAE0!important;
- border-radius:18px!important;
- box-shadow:0 8px 28px rgba(45,46,54,.2)!important;
-}
-#detail.problemEditing .problemNoteEditor textarea{
- display:block!important;
- width:100%!important;
- min-height:76px!important;
- max-height:112px!important;
- box-sizing:border-box!important;
- padding:12px 14px!important;
- border:1px solid #D4D5DA!important;
- border-radius:13px!important;
- background:#F7F7F8!important;
- color:#45474D!important;
- font:400 16px/1.4 var(--dg-font,Inter,system-ui,sans-serif)!important;
-}
-#detail.problemEditing .problemNoteActions{display:flex!important;gap:9px!important;width:100%!important}
-#detail.problemEditing .problemNoteActions button{
- flex:1 1 0!important;
- min-height:46px!important;
- border-radius:14px!important;
- font:600 15px/1.2 var(--dg-font,Inter,system-ui,sans-serif)!important;
-}
-#detail.problemEditing .problemNoteActions button:first-child{
- background:#DCE6DF!important;color:#476653!important;border:1px solid #C8D8CD!important;
-}
-#detail.problemEditing .problemNoteActions button:last-child{
- background:#F1F0F3!important;color:#666873!important;border:1px solid #E1E0E5!important;
-}
-
-
-/* v69: synchronized layered swipe transition; underlay is hidden until the visit card moves. */
-#detailSwipeUnderlay{
- box-sizing:border-box!important;
- border-radius:20px!important;
- box-shadow:0 4px 24px rgba(0,0,0,.18)!important;
- background:#FFFFFF!important;
- will-change:transform,opacity!important;
-}
-#detail.swipeLeaving{
- will-change:transform,opacity!important;
-}
-
-
-/* v70: reliable compact city/district popovers in Telegram WebView. */
-#pickerOverlay{
- position:fixed!important;
- z-index:2147483646!important;
- pointer-events:auto!important;
- display:block!important;
- inset:auto!important;
- padding:0!important;
- height:auto!important;
-}
-#pickerOverlay[hidden]{display:none!important;pointer-events:none!important}
-#pickerOverlay .pickerSheet{width:100%!important;max-height:none!important;overflow:visible!important}
-#pickerOverlay .pickerOptions{max-height:min(64vh,560px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}
-#pickerOverlay.cityPicker .pickerOptions,
-#pickerOverlay.districtPicker .pickerOptions{max-height:none!important;overflow:visible!important}
-#pickerOverlay .pickerOption{width:100%!important;white-space:nowrap!important;min-height:42px!important}
-.pickerTrigger{position:relative!important;z-index:2!important;pointer-events:auto!important;touch-action:manipulation!important}
-
-
-/* v70: single synchronized card handoff; no second entrance animation. */
-#detail.instantSwap{
- transition:none!important;
- animation:none!important;
-}
-#detailSwipeUnderlay{
- z-index:1099!important;
- opacity:0!important;
- transform:scale(.9)!important;
- visibility:visible!important;
- will-change:transform,opacity!important;
-}
-#detail.swipeDismiss{z-index:1100!important}
-
-
-/* v70: refined problem editor — compact, balanced, and keyboard-safe. */
-#detail.problemEditing .problemNoteEditor{
- left:16px!important;
- right:16px!important;
- bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 12px)!important;
- max-width:480px!important;
- padding:14px!important;
- gap:10px!important;
- border:1px solid #DADAE0!important;
- border-radius:20px!important;
- background:#FFFFFF!important;
- box-shadow:0 10px 32px rgba(45,46,54,.18)!important;
-}
-#detail.problemEditing .problemNoteEditor textarea{
- min-height:88px!important;
- max-height:112px!important;
- padding:13px 15px!important;
- border:1px solid #D9D9DF!important;
- border-radius:14px!important;
- background:#F7F7F8!important;
- color:#45474D!important;
- font:400 15px/1.45 var(--dg-font,Inter,system-ui,sans-serif)!important;
- outline:none!important;
-}
-#detail.problemEditing .problemNoteEditor textarea:focus{
- border-color:#AEB9B1!important;
- box-shadow:0 0 0 3px rgba(100,139,117,.12)!important;
-}
-#detail.problemEditing .problemNoteActions{gap:10px!important}
-#detail.problemEditing .problemNoteActions button{
- min-height:48px!important;
- border-radius:15px!important;
- font-size:15px!important;
- font-weight:600!important;
- box-shadow:0 2px 6px rgba(35,36,43,.06)!important;
-}
-
-
-/* v71: top-level editor, reliable Telegram touch pickers, and true two-layer swipe handoff. */
-#problemNoteEditorGlobal{
- position:fixed!important;
- z-index:2147483647!important;
- left:12px!important;right:12px!important;
- width:auto!important;max-width:480px!important;
- margin:0 auto!important;padding:14px!important;
- box-sizing:border-box!important;
- display:flex!important;flex-direction:column!important;gap:10px!important;
- background:#FFFFFF!important;border:1px solid #DADAE0!important;
- border-radius:20px!important;
- box-shadow:0 12px 36px rgba(45,46,54,.24)!important;
-}
-#problemNoteEditorGlobal textarea{
- display:block!important;width:100%!important;min-height:88px!important;max-height:112px!important;
- box-sizing:border-box!important;padding:13px 15px!important;
- border:1px solid #D9D9DF!important;border-radius:14px!important;
- background:#F7F7F8!important;color:#45474D!important;
- font:400 15px/1.45 var(--dg-font,Inter,system-ui,sans-serif)!important;
-}
-#problemNoteEditorGlobal textarea:focus{border-color:#AEB9B1!important;box-shadow:0 0 0 3px rgba(100,139,117,.12)!important;outline:none!important}
-#problemNoteEditorGlobal .problemNoteActions{display:flex!important;gap:10px!important;width:100%!important}
-#problemNoteEditorGlobal .problemNoteActions button{flex:1 1 0!important;min-height:48px!important;border-radius:15px!important;font:600 15px/1.2 var(--dg-font,Inter,system-ui,sans-serif)!important}
-#problemNoteEditorGlobal .problemNoteActions button:first-child{background:#DCE6DF!important;color:#476653!important;border:1px solid #C8D8CD!important}
-#problemNoteEditorGlobal .problemNoteActions button:last-child{background:#F1F0F3!important;color:#666873!important;border:1px solid #E1E0E5!important}
-#detail.problemEditing .problemNoteEditor{display:none!important}
-#detailSwipeUnderlay{will-change:transform,opacity!important;box-shadow:0 8px 28px rgba(45,46,54,.18)!important}
-#detail.swipeLeaving{z-index:1100!important}
-
-
-/* v72: single click activation for city/district pickers in Telegram WebView. */
-#filters .pickerTrigger{
- position:relative!important;
- z-index:20!important;
- pointer-events:auto!important;
- touch-action:manipulation!important;
- cursor:pointer!important;
- -webkit-tap-highlight-color:transparent!important;
-}
-#pickerOverlay{
- z-index:2147483646!important;
- pointer-events:auto!important;
-}
-#pickerOverlay .pickerOption{
- pointer-events:auto!important;
- touch-action:manipulation!important;
- cursor:pointer!important;
-}
-
-
-/* v73: restore real native city/district selects — reliable touch activation in Telegram. */
-#filters{
- display:flex!important;
- align-items:center!important;
- gap:8px!important;
-}
-#filters select#cityFilter,
-#filters select#districtFilter{
- position:relative!important;
- display:block!important;
- flex:1 1 0!important;
- width:0!important;
- min-width:0!important;
- height:44px!important;
- min-height:44px!important;
- opacity:1!important;
- pointer-events:auto!important;
- clip-path:none!important;
- visibility:visible!important;
- padding:8px 34px 8px 13px!important;
- border:1px solid #DADAE0!important;
- border-radius:15px!important;
- background:#FFFFFF!important;
- color:#45474D!important;
- font:600 14px/1.2 var(--dg-font,Inter,system-ui,sans-serif)!important;
- box-shadow:0 2px 8px rgba(45,46,54,.07)!important;
- appearance:auto!important;
- -webkit-appearance:menulist!important;
- touch-action:manipulation!important;
-}
-#filters .pickerTrigger{display:none!important}
-#pickerOverlay{display:none!important}
-@media(max-width:390px){
- #filters select#cityFilter,#filters select#districtFilter{
-  height:42px!important;min-height:42px!important;font-size:13px!important;
- }
-}
-
-
-/* v75: v67 custom picker interaction, equal controls, content-aware dynamic list sizing. */
-#filters .pickerTrigger[data-picker-for="cityFilter"],
-#filters .pickerTrigger[data-picker-for="districtFilter"]{
- display:flex!important;flex:1 1 0!important;width:auto!important;min-width:0!important;box-sizing:border-box!important;
-}
-#filters select.nativePickerSource{
- position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;
- pointer-events:none!important;clip-path:inset(50%)!important;
-}
-#pickerOverlay{
- position:fixed!important;z-index:2147483646!important;display:block!important;
- inset:0 auto auto 0!important;padding:0!important;height:auto!important;max-height:none!important;
- overflow:visible!important;pointer-events:auto!important;
-}
-#pickerOverlay[hidden]{display:none!important}
-#pickerOverlay .pickerSheet{
- position:relative!important;width:100%!important;box-sizing:border-box!important;padding:7px!important;
- background:#FFFFFF!important;border:1px solid #DADAE0!important;border-radius:17px!important;
- box-shadow:0 12px 32px rgba(45,46,54,.18)!important;overflow:hidden!important;
-}
-#pickerOverlay .pickerOptions{display:flex!important;flex-direction:column!important;gap:3px!important;padding:0!important;overflow:visible}
-#pickerOverlay .pickerOption{
- display:block!important;width:100%!important;min-height:40px!important;box-sizing:border-box!important;
- padding:9px 13px!important;border:0!important;border-radius:12px!important;background:#F1F0F3!important;
- color:#45474D!important;text-align:left!important;white-space:nowrap!important;
- font:500 14px/1.25 var(--dg-font,Inter,system-ui,sans-serif)!important;box-shadow:none!important;
- touch-action:manipulation!important;
-}
-#pickerOverlay .pickerOption.selected{background:#DCE6DF!important;color:#476653!important;font-weight:650!important}
-
+#filters .pickerTrigger[data-picker-for="districtFilter"]{flex:1 1 0!important;width:0!important;min-width:0!important;box-sizing:border-box!important}
+#filters .pickerTrigger{align-items:center!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+#filters .pickerValue{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+#pickerOverlay .pickerOption{height:auto!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.3!important}
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -2073,14 +1780,15 @@ function optionsFor(el,values,chosen){
 }
 let pickerOverlay=null,pickerTarget=null;
 function pickerLabel(el){return el.options[el.selectedIndex]?.textContent||'';}
-function syncPicker(el){}
+function syncPicker(el){
+ const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
+ if(trigger){const label=trigger.querySelector('.pickerValue');if(label)label.textContent=pickerLabel(el);}
+}
 function closePicker(){if(!pickerOverlay)return;pickerOverlay.classList.remove('pickerOpen');pickerOverlay.hidden=true;pickerTarget=null;}
 function openPicker(el){
- if(!pickerOverlay||!el)return;
+ if(!pickerOverlay)return;
  if(pickerTarget===el&&!pickerOverlay.hidden){closePicker();return;}
  pickerTarget=el;
- pickerOverlay.classList.toggle('districtPicker',el.id==='districtFilter');
- pickerOverlay.classList.toggle('cityPicker',el.id==='cityFilter');
  const list=pickerOverlay.querySelector('.pickerOptions');list.replaceChildren();
  [...el.options].forEach(option=>{
   const item=document.createElement('button');item.type='button';item.className='pickerOption';
@@ -2090,47 +1798,27 @@ function openPicker(el){
   list.append(item);
  });
  const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
- if(!trigger)return;
- const r=trigger.getBoundingClientRect(),gap=7,edge=10;
- pickerOverlay.style.width=r.width+'px';
- pickerOverlay.style.left=Math.max(edge,Math.min(r.left,window.innerWidth-r.width-edge))+'px';
- pickerOverlay.style.top='0px';pickerOverlay.style.bottom='auto';
- pickerOverlay.hidden=false;
- const sheet=pickerOverlay.querySelector('.pickerSheet');
- const options=list.children.length;
- const rowHeight=40, rowGap=3, sheetChrome=16;
- const naturalHeight=options*rowHeight+Math.max(0,options-1)*rowGap+sheetChrome;
- const below=window.innerHeight-r.bottom-gap-edge;
- const above=r.top-gap-edge;
- const placeAbove=naturalHeight>below&&above>below;
- const available=Math.max(120,placeAbove?above:below);
- const finalHeight=Math.min(naturalHeight,available);
- sheet.style.maxHeight=finalHeight+'px';
- list.style.maxHeight=Math.max(80,finalHeight-sheetChrome)+'px';
- list.style.overflowY=naturalHeight>available?'auto':'visible';
- pickerOverlay.style.top=placeAbove?Math.max(edge,r.top-gap-finalHeight)+'px':(r.bottom+gap)+'px';
- requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
+ const r=trigger.getBoundingClientRect();
+ pickerOverlay.style.left=Math.max(10,Math.min(r.left,window.innerWidth-r.width-10))+'px';
+ pickerOverlay.style.top=(r.bottom+7)+'px';pickerOverlay.style.width=r.width+'px';
+ pickerOverlay.hidden=false;requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
 }
 function initPickers(){
  const filters=$('filters');
  ['cityFilter','districtFilter'].forEach(id=>{
-  const el=$(id);if(!el)return;
-  el.classList.add('nativePickerSource');
-  const trigger=document.createElement('button');
-  trigger.type='button';trigger.className='pickerTrigger';trigger.dataset.pickerFor=id;
+  const el=$(id);el.classList.add('nativePickerSource');
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='pickerTrigger';trigger.dataset.pickerFor=id;
   trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron" aria-hidden="true"></span>';
   trigger.onclick=()=>openPicker(el);
   filters.insertBefore(trigger,el);
  });
  pickerOverlay=document.createElement('div');pickerOverlay.id='pickerOverlay';pickerOverlay.hidden=true;
  pickerOverlay.innerHTML='<section class="pickerSheet" role="listbox"><div class="pickerOptions"></div></section>';
- document.addEventListener('pointerdown',e=>{
-  if(!pickerOverlay.hidden&&!pickerOverlay.contains(e.target)&&!e.target.closest('.pickerTrigger'))closePicker();
- });
+ document.addEventListener('pointerdown',e=>{if(!pickerOverlay.hidden&&!pickerOverlay.contains(e.target)&&!e.target.closest('.pickerTrigger'))closePicker();});
  window.addEventListener('resize',closePicker);
  document.body.append(pickerOverlay);
 }
-function updateFilters(){const collator=new Intl.Collator('ru',{sensitivity:'base'});const cities=[...new Set(pharmacies.map(p=>p.city).filter(Boolean))].filter(x=>x!=='Минск').sort(collator.compare);optionsFor($('cityFilter'),[['','Все города'],...['Минск',...cities].map(x=>[x,x])],cityFilter);const districts=[...new Set([...(cityFilter==='Минск'?minskDistricts:[]),...pharmacies.filter(p=>!cityFilter||p.city===cityFilter).map(p=>p.district).filter(Boolean)])].sort(collator.compare);if(!districts.includes(districtFilter))districtFilter='';optionsFor($('districtFilter'),[['','Все районы'],...districts.map(x=>[x,x])],districtFilter);}
+function updateFilters(){const collator=new Intl.Collator('ru',{sensitivity:'base'});const cities=[...new Set(pharmacies.map(p=>p.city).filter(Boolean))].filter(x=>x!=='Минск').sort(collator.compare);optionsFor($('cityFilter'),[['','Все города'],...['Минск',...cities].map(x=>[x,x])],cityFilter);const availableDistricts=[...new Set(pharmacies.filter(p=>!cityFilter||p.city===cityFilter).map(p=>p.district).filter(Boolean))];const firstDistricts=cityFilter==='Минск'?[...minskDistricts]:[];const otherDistricts=availableDistricts.filter(x=>!firstDistricts.includes(x)).sort(collator.compare);const districts=[...firstDistricts,...otherDistricts];if(!districts.includes(districtFilter))districtFilter='';optionsFor($('districtFilter'),[['','Все районы'],...districts.map(x=>[x,x])],districtFilter);}
 function updateStatus(){$('status').textContent=(cityFilter||'Все города')+' · '+visiblePharmacies().length+' аптек';}
 function applyFilters(){current=null;$('detail').hidden=true;updateFilters();updateStatus();markers(true);switchTab(tab);}
 $('cityFilter').onchange=()=>{cityFilter=$('cityFilter').value;districtFilter='';applyFilters()};$('districtFilter').onchange=()=>{districtFilter=$('districtFilter').value;applyFilters()};initPickers();updateFilters();syncOverlayLayout();
@@ -2267,7 +1955,6 @@ function addPharmacyToRoute(p,btn){
  },400);
 }
 function closePharmacyCard(){
- clearSwipeUnderlay();
  const el=$('detail');
  current=null;
  closeVisitOverlay();
@@ -2279,7 +1966,6 @@ function closePharmacyCard(){
  syncOverlayLayout();
 }
 function show(p,center=false,keepTab=false){
- clearSwipeUnderlay();
  if(!visiblePharmacies().some(x=>x.id===p.id)){
   cityFilter=p.city||'';districtFilter=p.district||'';updateFilters();updateStatus();markers();
  }
@@ -2301,10 +1987,8 @@ function show(p,center=false,keepTab=false){
   const issueFrame=text(warning,'div','','warningIssueFrame');
   text(issueFrame,'span','⚠','warningIssueIcon');
   const issueText=text(issueFrame,'strong',displayProblemNote(unresolvedIssue.status_note),'warningIssueText');
-  issueFrame.tabIndex=0;issueFrame.setAttribute('role','button');issueFrame.setAttribute('aria-label','Изменить описание проблемы');
-  issueFrame.title='Нажмите, чтобы изменить описание';
-  issueFrame.style.cursor='pointer';
-  issueFrame.onclick=()=>editProblemNote(p,unresolvedIssue,issueFrame);
+  issueText.tabIndex=0;issueText.setAttribute('role','button');issueText.title='Нажмите, чтобы изменить описание';
+  issueText.onclick=()=>editProblemNote(p,unresolvedIssue,issueText);
   text(warning,'div','Проблема решена?','resolveQuestionText');
   const answer=text(warning,'div','','resolveAnswers');
   button(answer,'Да',()=>resolutionForm(p),'resolveYes');
@@ -2336,60 +2020,9 @@ function syncViewport(){
 function closeVisitOverlay(){const overlay=$('visitOverlay');if(!overlay.hidden){if(overlay.contains(document.activeElement))document.activeElement.blur();$('stage').append($('detail'));overlay.hidden=true;document.body.classList.remove('visitKeyboard');syncViewport();}}
 syncViewport();window.addEventListener('resize',syncViewport);if(window.visualViewport){visualViewport.addEventListener('resize',syncViewport);visualViewport.addEventListener('scroll',syncViewport);}document.addEventListener('focusin',e=>{if(e.target.matches('#detail input'))document.body.classList.add('detailInputFocused');syncViewport();});document.addEventListener('focusout',e=>{if(e.target.matches('#detail input'))document.body.classList.remove('detailInputFocused');setTimeout(syncViewport,100);});
 
-function makeSwipeUnderlay(){
- const source=$('detail');
- const old=document.getElementById('detailSwipeUnderlay');
- if(old)old.remove();
- if(source.hidden||!source.firstElementChild)return;
- const rect=source.getBoundingClientRect();
- const layer=document.createElement('div');
- layer.id='detailSwipeUnderlay';
- layer.setAttribute('aria-hidden','true');
- layer.style.cssText='position:fixed!important;z-index:1099!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;transform:scale(.9)!important;transform-origin:center center!important;opacity:0!important;visibility:visible!important;transition:none!important;box-sizing:border-box!important;';
- layer.style.top=rect.top+'px';layer.style.left=rect.left+'px';
- layer.style.width=rect.width+'px';layer.style.height=rect.height+'px';
- const rootStyle=getComputedStyle(source);
- for(let j=0;j<rootStyle.length;j++){
-  const prop=rootStyle[j];
-  if(['position','z-index','transform','opacity','transition','display'].includes(prop))continue;
-  layer.style.setProperty(prop,rootStyle.getPropertyValue(prop));
- }
- const originals=[...source.querySelectorAll('*')];
- originals.forEach(node=>{
-  const cs=getComputedStyle(node);
-  for(let j=0;j<cs.length;j++){
-   const prop=cs[j];
-   node.style.setProperty(prop,cs.getPropertyValue(prop));
-  }
- });
- while(source.firstChild)layer.append(source.firstChild);
- document.body.append(layer);
-}
-function clearSwipeUnderlay(){
- const layer=document.getElementById('detailSwipeUnderlay');
- if(layer)layer.remove();
-}
-function promoteSwipeUnderlay(){
- const layer=document.getElementById('detailSwipeUnderlay');
- const detail=$('detail');
- if(!layer||!detail)return false;
- detail.replaceChildren(...Array.from(layer.childNodes));
- layer.remove();
- detail.classList.remove('visitMode','swipeLeaving','swipeDragging','instantSwap');
- detail.classList.add('swipeDismiss');
- detail.style.transition='none';
- detail.style.transform='none';
- detail.style.opacity='1';
- detail.hidden=false;
- requestAnimationFrame(()=>{detail.style.transition='';detail.style.transform='';detail.style.opacity='';});
- $('overdue').hidden=tab!=='map';
- syncOverlayLayout();
- return true;
-}
 function visitForm(p){
  if(saving)return;
  const el=$('detail');
- makeSwipeUnderlay();
  const sourceTab=tab;
  const routeSnapshot=[...selected];
  const keepTab=sourceTab!=='map';
@@ -2504,41 +2137,22 @@ function visitForm(p){
 function editProblemNote(p,issue,target){
  if(saving||target.dataset.editing==='1')return;
  target.dataset.editing='1';
- const placeholder=document.createComment('problem-note-editor-anchor');
- target.replaceWith(placeholder);
- const wrap=document.createElement('div');wrap.id='problemNoteEditorGlobal';wrap.className='problemNoteEditor';
- const input=document.createElement('textarea');
- input.value=(issue.status_note||'').trim();input.maxLength=160;input.rows=2;input.placeholder='Описание проблемы';
+ const wrap=document.createElement('div');wrap.className='problemNoteEditor';
+ const input=document.createElement('textarea');input.value=(issue.status_note||'').trim();input.maxLength=160;input.rows=2;input.placeholder='Описание проблемы';
  const actions=document.createElement('div');actions.className='problemNoteActions';
  const save=button(actions,'Сохранить',async()=>{
   if(saving)return;saving=true;save.disabled=true;
   try{
    const r=await fetch(base+'/functions/v1/swift-worker',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionToken},body:JSON.stringify({pharmacy_id:p.id,status:'damaged',cards_added:0,status_note:input.value.trim()})});
-   if(r.status===401&&sessionToken){wrap.remove();placeholder.remove();clearSession();showLogin('Сессия истекла. Войдите снова.');return}
+   if(r.status===401&&sessionToken){clearSession();showLogin('Сессия истекла. Войдите снова.');return}
    if(!r.ok)throw Error('save');const result=await r.json();if(!result.success)throw Error('save');
-   wrap.remove();placeholder.remove();
    await load();const updated=pharmacies.find(x=>x.id===p.id);if(updated)show(updated,false,tab!=='map');
   }catch(e){notice('Не удалось сохранить описание проблемы');save.disabled=false;}
   finally{saving=false;}
  },'primary');
- button(actions,'Отмена',()=>{
-  wrap.remove();
-  if(placeholder.parentNode)placeholder.replaceWith(target);
-  target.dataset.editing='0';
- },'secondary');
- wrap.append(input,actions);document.body.append(wrap);
- const placeEditor=()=>{
-  const vv=window.visualViewport;
-  const top=vv?vv.offsetTop:0;
-  const height=vv?vv.height:window.innerHeight;
-  wrap.style.top=Math.max(8,top+height-wrap.offsetHeight-10)+'px';
- };
- if(window.visualViewport){
-  window.visualViewport.addEventListener('resize',placeEditor);
-  window.visualViewport.addEventListener('scroll',placeEditor);
-  wrap._viewportCleanup=()=>{window.visualViewport.removeEventListener('resize',placeEditor);window.visualViewport.removeEventListener('scroll',placeEditor);};
- }
- requestAnimationFrame(()=>{placeEditor();input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);});
+ button(actions,'Отмена',()=>{wrap.replaceWith(target);target.dataset.editing='0';},'secondary');
+ wrap.append(input,actions);target.replaceWith(wrap);
+ requestAnimationFrame(()=>{input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);});
 }
 function resolutionForm(p){
  if(saving)return;
@@ -2797,30 +2411,17 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
   const dismissThreshold=Math.max(108,card.offsetWidth*0.28);
   if(g.drag&&Math.abs(g.dx)>=dismissThreshold&&Math.abs(g.dx)>Math.abs(g.dy)*1.4&&!saving&&card.firstElementChild===g.child){
    card.classList.add('swipeLeaving');
-   const underlay=document.getElementById('detailSwipeUnderlay');
-   const isVisit=card.classList.contains('visitMode')&&current&&underlay;
-   const duration=250;
-   card.style.transition=`transform ${duration}ms cubic-bezier(.22,.72,.22,1),opacity ${duration}ms ease`;
-   if(isVisit){
-    underlay.style.visibility='visible';
-    underlay.style.transition=`transform ${duration}ms cubic-bezier(.22,.72,.22,1),opacity ${duration}ms ease`;
-    requestAnimationFrame(()=>{
-     card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.88)`;
-     card.style.opacity='0';
-     underlay.style.transform='scale(1)';
-     underlay.style.opacity='1';
-    });
-   }else{
-    card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.88)`;
-    card.style.opacity='0';
-   }
+   document.body.classList.remove('uiChromeHidden');
+   card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.82)`;card.style.opacity='0';
    setTimeout(()=>{
     if(card.classList.contains('swipeLeaving')&&card.firstElementChild===g.child){
-     if(isVisit&&current){
-      promoteSwipeUnderlay();
+     if(card.classList.contains('visitMode')&&current){
+      const pharmacy=current;show(pharmacy,false,tab!=='map');
+      card.style.opacity='0';card.style.transform='translate3d(0,8px,0) scale(.97)';
+      requestAnimationFrame(()=>{card.style.transition='transform .22s ease,opacity .22s ease';card.style.opacity='1';card.style.transform='';setTimeout(()=>{card.style.transition='';},240);});
      }else closePharmacyCard();
     }
-   },duration+5);
+   },360);
   }else reset();
  }
  card.addEventListener('touchstart',start,{passive:true});
