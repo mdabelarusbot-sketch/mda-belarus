@@ -1727,6 +1727,13 @@ nav button span{font-size:21px}
 }
 
 
+/* v73: dropdown overlay has no inherited full-screen padding/inset; sizing is per menu. */
+#pickerOverlay{
+ inset:auto!important;
+ padding:0!important;
+ box-sizing:border-box!important;
+}
+
 /* v70: each picker sizes to its own rendered option count; no shared viewport-height default. */
 #pickerOverlay{
  box-sizing:border-box!important;
@@ -1852,13 +1859,14 @@ function openPicker(el){
  const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
  if(!trigger)return;
  const r=trigger.getBoundingClientRect();
- const gap=7,edge=8;
+ const gap=7,edge=10;
  const set=(node,prop,value)=>node.style.setProperty(prop,value,'important');
 
- // Remove previous menu's inline constraints before measuring this menu.
+ // This is a dropdown, not a full-screen sheet: remove the old inset and
+ // padding so they cannot silently consume space outside the height calculation.
  pickerOverlay.hidden=false;
  for(const [node,props] of [
-  [pickerOverlay,['height','max-height','min-height','bottom','top','left','width','overflow-y']],
+  [pickerOverlay,['height','max-height','min-height','top','right','bottom','left','width','inset','padding','overflow-y']],
   [sheet,['height','max-height','min-height','overflow-y']],
   [list,['height','max-height','min-height','overflow-y']]
  ]){
@@ -1866,40 +1874,57 @@ function openPicker(el){
  }
  set(pickerOverlay,'display','block');
  set(pickerOverlay,'position','fixed');
+ set(pickerOverlay,'inset','auto');
+ set(pickerOverlay,'padding','0');
  set(pickerOverlay,'width',r.width+'px');
  set(pickerOverlay,'left',Math.max(edge,Math.min(r.left,window.innerWidth-r.width-edge))+'px');
+ set(pickerOverlay,'right','auto');
  set(pickerOverlay,'top','0px');
  set(pickerOverlay,'bottom','auto');
- set(pickerOverlay,'overflow','visible');
- set(sheet,'overflow','visible');
+ set(pickerOverlay,'overflow','hidden');
+ set(sheet,'overflow','hidden');
  set(list,'overflow-y','visible');
 
- // Measure natural height using the existing button dimensions and spacing.
- const naturalHeight=sheet.getBoundingClientRect().height;
- const vv=window.visualViewport;
- const viewportTop=vv?vv.offsetTop:0;
- const viewportBottom=vv?vv.offsetTop+vv.height:window.innerHeight;
- const below=Math.max(0,viewportBottom-r.bottom-gap-edge);
- const above=Math.max(0,r.top-gap-edge-viewportTop);
+ // Measure this menu's complete natural height, including its own padding.
+ // offsetHeight is not affected by the sheet's opening scale transform.
+ const naturalHeight=sheet.offsetHeight+
+  (parseFloat(getComputedStyle(pickerOverlay).borderTopWidth)||0)+
+  (parseFloat(getComputedStyle(pickerOverlay).borderBottomWidth)||0);
+ const sheetStyle=getComputedStyle(sheet);
+ const sheetVerticalPadding=(parseFloat(sheetStyle.paddingTop)||0)+
+  (parseFloat(sheetStyle.paddingBottom)||0);
+ const sheetBorders=(parseFloat(sheetStyle.borderTopWidth)||0)+
+  (parseFloat(sheetStyle.borderBottomWidth)||0);
+ const overlayStyle=getComputedStyle(pickerOverlay);
+ const overlayBorders=(parseFloat(overlayStyle.borderTopWidth)||0)+
+  (parseFloat(overlayStyle.borderBottomWidth)||0);
+
+ const below=Math.max(0,window.innerHeight-r.bottom-gap-edge);
+ const above=Math.max(0,r.top-gap-edge);
  const placeAbove=naturalHeight>below&&above>below;
  const available=placeAbove?above:below;
-
- // Keep the natural size unless the list genuinely cannot fit.
- // A small 28px allowance accounts for Telegram/WebView viewport rounding.
- const needsScroll=naturalHeight>available+28;
- const finalHeight=needsScroll?available:naturalHeight;
+ const needsScroll=naturalHeight>available;
+ const finalHeight=Math.max(0,Math.min(naturalHeight,available));
 
  set(pickerOverlay,'height',finalHeight+'px');
  set(pickerOverlay,'max-height',finalHeight+'px');
- set(pickerOverlay,'overflow','hidden');
- set(sheet,'height','100%');
- set(sheet,'max-height',finalHeight+'px');
- set(sheet,'overflow','hidden');
- set(list,'height','auto');
- set(list,'max-height',Math.max(0,finalHeight-sheet.offsetHeight+list.offsetHeight)+'px');
- set(list,'overflow-y',needsScroll?'auto':'visible');
+ if(needsScroll){
+  const sheetHeight=Math.max(0,finalHeight-overlayBorders);
+  const listHeight=Math.max(0,sheetHeight-sheetVerticalPadding-sheetBorders);
+  set(sheet,'height',sheetHeight+'px');
+  set(sheet,'max-height',sheetHeight+'px');
+  set(list,'height','auto');
+  set(list,'max-height',listHeight+'px');
+  set(list,'overflow-y','auto');
+ }else{
+  set(sheet,'height','auto');
+  set(sheet,'max-height','none');
+  set(list,'height','auto');
+  set(list,'max-height','none');
+  set(list,'overflow-y','visible');
+ }
  set(pickerOverlay,'top',placeAbove
-  ?Math.max(viewportTop+edge,r.top-gap-finalHeight)+'px'
+  ?Math.max(edge,r.top-gap-finalHeight)+'px'
   :(r.bottom+gap)+'px');
  requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
 }
