@@ -556,6 +556,42 @@ body.uiChromeHidden #map .leaflet-top.leaflet-left{
   }
 }
 
+
+/* v46: unify legend typography and give city/district filters the same soft pill language. */
+#markerLegend .legend-filter,
+#markerLegend .legend-filter span{
+  font-weight:750!important;
+}
+#markerLegend .legend-filter{
+  letter-spacing:-.12px;
+}
+#filters{
+  gap:9px!important;
+  padding:7px 12px 9px!important;
+  background:rgba(255,255,255,.94)!important;
+}
+#filters select{
+  min-height:42px;
+  padding:8px 34px 8px 13px!important;
+  border:1px solid rgba(42,72,57,.16)!important;
+  border-radius:15px!important;
+  background-color:rgba(248,251,249,.96)!important;
+  color:#263b32!important;
+  font:600 14px/1.2 system-ui,sans-serif!important;
+  box-shadow:0 2px 8px rgba(25,42,34,.07),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  outline:none;
+  appearance:auto;
+  -webkit-appearance:menulist;
+}
+#filters select:focus-visible{
+  border-color:#28785a!important;
+  box-shadow:0 0 0 3px rgba(40,120,90,.13),0 2px 8px rgba(25,42,34,.07)!important;
+}
+@media(max-width:390px){
+  #filters{gap:8px!important;padding-left:10px!important;padding-right:10px!important}
+  #filters select{min-height:40px;font-size:13px!important;border-radius:14px!important;padding-left:11px!important}
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
