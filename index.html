@@ -1699,6 +1699,33 @@ nav button span{font-size:21px}
 #filters .pickerTrigger{align-items:center!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
 #filters .pickerValue{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.2!important}
 #pickerOverlay .pickerOption{height:auto!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.3!important}
+
+/* v68: unified content-sized city/district menus with viewport-aware scrolling. */
+#pickerOverlay{
+ max-height:none!important;
+ overflow:hidden!important;
+ box-sizing:border-box!important;
+}
+#pickerOverlay .pickerSheet{
+ height:auto!important;
+ max-height:none!important;
+ box-sizing:border-box!important;
+ overflow:hidden!important;
+}
+#pickerOverlay .pickerOptions{
+ height:auto!important;
+ max-height:none!important;
+ overflow-y:visible!important;
+}
+#pickerOverlay .pickerOption{
+ flex:0 0 auto!important;
+ min-height:40px!important;
+ height:auto!important;
+ box-sizing:border-box!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -1789,19 +1816,51 @@ function openPicker(el){
  if(!pickerOverlay)return;
  if(pickerTarget===el&&!pickerOverlay.hidden){closePicker();return;}
  pickerTarget=el;
- const list=pickerOverlay.querySelector('.pickerOptions');list.replaceChildren();
+ const list=pickerOverlay.querySelector('.pickerOptions');
+ const sheet=pickerOverlay.querySelector('.pickerSheet');
+ list.replaceChildren();
  [...el.options].forEach(option=>{
-  const item=document.createElement('button');item.type='button';item.className='pickerOption';
+  const item=document.createElement('button');
+  item.type='button';item.className='pickerOption';
   item.textContent=option.textContent;
   if(option.value===el.value)item.classList.add('selected');
-  item.onclick=()=>{el.value=option.value;el.dispatchEvent(new Event('change',{bubbles:true}));closePicker();};
+  item.onclick=()=>{
+   el.value=option.value;
+   el.dispatchEvent(new Event('change',{bubbles:true}));
+   closePicker();
+  };
   list.append(item);
  });
  const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
+ if(!trigger)return;
  const r=trigger.getBoundingClientRect();
- pickerOverlay.style.left=Math.max(10,Math.min(r.left,window.innerWidth-r.width-10))+'px';
- pickerOverlay.style.top=(r.bottom+7)+'px';pickerOverlay.style.width=r.width+'px';
- pickerOverlay.hidden=false;requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
+ const gap=7,edge=10;
+ pickerOverlay.style.width=r.width+'px';
+ pickerOverlay.style.left=Math.max(edge,Math.min(r.left,window.innerWidth-r.width-edge))+'px';
+ pickerOverlay.style.top='0px';
+ pickerOverlay.style.maxHeight='none';
+ sheet.style.maxHeight='none';
+ list.style.maxHeight='none';
+ list.style.overflowY='visible';
+ pickerOverlay.hidden=false;
+
+ // Measure the actual rendered list: small lists stay compact; large lists use
+ // all available viewport space and scroll only when their full height cannot fit.
+ const naturalHeight=sheet.scrollHeight;
+ const below=Math.max(0,window.innerHeight-r.bottom-gap-edge);
+ const above=Math.max(0,r.top-gap-edge);
+ const placeAbove=naturalHeight>below&&above>below;
+ const available=Math.max(0,placeAbove?above:below);
+ const needsScroll=naturalHeight>available;
+ const finalHeight=Math.min(naturalHeight,available);
+ pickerOverlay.style.maxHeight=finalHeight+'px';
+ sheet.style.maxHeight=finalHeight+'px';
+ list.style.maxHeight=Math.max(0,finalHeight-14)+'px';
+ list.style.overflowY=needsScroll?'auto':'visible';
+ pickerOverlay.style.top=placeAbove
+  ?Math.max(edge,r.top-gap-finalHeight)+'px'
+  :(r.bottom+gap)+'px';
+ requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
 }
 function initPickers(){
  const filters=$('filters');
