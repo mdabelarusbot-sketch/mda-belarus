@@ -1961,6 +1961,58 @@ nav button span{font-size:21px}
  }
 }
 
+
+/* v74: restore the proven v65 picker click behavior; equal-width triggers without zero-width sizing. */
+#filters .pickerTrigger[data-picker-for="cityFilter"],
+#filters .pickerTrigger[data-picker-for="districtFilter"]{
+ display:flex!important;
+ flex:1 1 0!important;
+ width:auto!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+#filters .pickerTrigger .pickerValue{
+ display:block!important;min-width:0!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#filters select.nativePickerSource{
+ position:absolute!important;width:1px!important;height:1px!important;
+ opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important;
+}
+#pickerOverlay{
+ position:fixed!important;z-index:2147483646!important;
+ display:block!important;inset:auto!important;padding:0!important;
+ height:auto!important;max-height:none!important;overflow:visible!important;
+ pointer-events:auto!important;
+}
+#pickerOverlay[hidden]{display:none!important}
+#pickerOverlay .pickerSheet{
+ width:100%!important;max-height:none!important;overflow:visible!important;
+ padding:5px!important;background:#FFFFFF!important;
+ border:1px solid #DADAE0!important;border-radius:17px!important;
+ box-shadow:0 12px 32px rgba(45,46,54,.18)!important;
+}
+#pickerOverlay .pickerOptions{
+ display:flex!important;flex-direction:column!important;gap:3px!important;
+ max-height:min(64vh,560px)!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;padding:0!important;
+}
+#pickerOverlay.districtPicker .pickerOptions,
+#pickerOverlay.cityPicker .pickerOptions{
+ max-height:none!important;overflow:visible!important;
+}
+#pickerOverlay .pickerOption{
+ display:block!important;width:100%!important;min-height:42px!important;
+ padding:9px 13px!important;border:0!important;border-radius:12px!important;
+ background:#F1F0F3!important;color:#45474D!important;text-align:left!important;
+ white-space:nowrap!important;
+ font:500 14px/1.25 var(--dg-font,Inter,system-ui,sans-serif)!important;
+ box-shadow:none!important;touch-action:manipulation!important;
+}
+#pickerOverlay .pickerOption.selected{
+ background:#DCE6DF!important;color:#476653!important;font-weight:650!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -2071,22 +2123,64 @@ function openPicker(el){
  pickerOverlay.style.pointerEvents='auto';
  requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
 }
+function closePicker(){
+ if(!pickerOverlay)return;
+ pickerOverlay.classList.remove('pickerOpen');
+ pickerOverlay.hidden=true;
+ pickerTarget=null;
+}
+function openPicker(el){
+ if(!pickerOverlay)return;
+ pickerTarget=el;
+ pickerOverlay.classList.toggle('districtPicker',el.id==='districtFilter');
+ pickerOverlay.classList.toggle('cityPicker',el.id==='cityFilter');
+ const list=pickerOverlay.querySelector('.pickerOptions');
+ list.replaceChildren();
+ [...el.options].forEach(option=>{
+  const item=document.createElement('button');
+  item.type='button';item.className='pickerOption';
+  item.textContent=option.textContent;
+  if(option.value===el.value)item.classList.add('selected');
+  item.onclick=()=>{
+   el.value=option.value;
+   el.dispatchEvent(new Event('change',{bubbles:true}));
+   closePicker();
+  };
+  list.append(item);
+ });
+ const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
+ const r=trigger.getBoundingClientRect();
+ const popWidth=r.width;
+ const popLeft=Math.max(10,Math.min(r.left,window.innerWidth-popWidth-10));
+ pickerOverlay.style.left=popLeft+'px';
+ pickerOverlay.style.top=(r.bottom+7)+'px';
+ pickerOverlay.style.width=popWidth+'px';
+ pickerOverlay.hidden=false;
+ requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
+}
 function initPickers(){
  const filters=$('filters');
- const overlay=document.getElementById('pickerOverlay');
- if(overlay)overlay.remove();
- filters.querySelectorAll('.pickerTrigger').forEach(el=>el.remove());
  ['cityFilter','districtFilter'].forEach(id=>{
   const el=$(id);
-  if(!el)return;
-  el.classList.remove('nativePickerSource');
-  el.style.removeProperty('position');
-  el.style.removeProperty('width');
-  el.style.removeProperty('height');
-  el.style.removeProperty('opacity');
-  el.style.removeProperty('pointer-events');
-  el.style.removeProperty('clip-path');
+  el.classList.add('nativePickerSource');
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.className='pickerTrigger';
+  trigger.dataset.pickerFor=id;
+  trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron" aria-hidden="true"></span>';
+  // Match the original working v65 activation path: one ordinary click handler.
+  trigger.onclick=()=>openPicker(el);
+  filters.insertBefore(trigger,el);
  });
+ pickerOverlay=document.createElement('div');
+ pickerOverlay.id='pickerOverlay';
+ pickerOverlay.hidden=true;
+ pickerOverlay.innerHTML='<section class="pickerSheet" role="listbox"><div class="pickerOptions"></div></section>';
+ document.addEventListener('click',e=>{
+  if(!pickerOverlay.hidden&&!pickerOverlay.contains(e.target)&&!e.target.closest('.pickerTrigger'))closePicker();
+ });
+ window.addEventListener('resize',closePicker);
+ document.body.append(pickerOverlay);
 }
 function updateFilters(){const collator=new Intl.Collator('ru',{sensitivity:'base'});const cities=[...new Set(pharmacies.map(p=>p.city).filter(Boolean))].filter(x=>x!=='Минск').sort(collator.compare);optionsFor($('cityFilter'),[['','Все города'],...['Минск',...cities].map(x=>[x,x])],cityFilter);const districts=[...new Set([...(cityFilter==='Минск'?minskDistricts:[]),...pharmacies.filter(p=>!cityFilter||p.city===cityFilter).map(p=>p.district).filter(Boolean)])].sort(collator.compare);if(!districts.includes(districtFilter))districtFilter='';optionsFor($('districtFilter'),[['','Все районы'],...districts.map(x=>[x,x])],districtFilter);}
 function updateStatus(){$('status').textContent=(cityFilter||'Все города')+' · '+visiblePharmacies().length+' аптек';}
