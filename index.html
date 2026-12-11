@@ -1489,6 +1489,87 @@ nav button span{font-size:21px}
 #notice.noticeSage{background:#E5ECE7!important;color:#587463!important}
 #notice.noticeBerry{background:#F1E6E9!important;color:#875D69!important}
 
+
+/* v62 polish: readable semantic statuses, map contrast, quiet notices and custom pickers. */
+.item>button:first-child small,
+#detail .detailScroll>p:not(.muted){
+ color:var(--status-ink,var(--dg-muted))!important;
+ font-family:var(--dg-font)!important;
+ font-size:13px!important;
+ font-weight:var(--dg-weight-semibold)!important;
+ letter-spacing:-.01em!important;
+}
+.item>button:first-child small{display:block;margin-top:2px}
+#notice{
+ font-family:var(--dg-font)!important;
+ font-size:15px!important;
+ line-height:1.35!important;
+ font-weight:600!important;
+ letter-spacing:0!important;
+ padding:9px 18px!important;
+ border-width:1.5px!important;
+ border-color:#45474D!important;
+ box-shadow:0 7px 18px rgba(49,48,57,.16),0 1px 3px rgba(49,48,57,.08)!important;
+}
+#notice.noticeSage{background:#E5ECE7!important;color:#587463!important}
+#notice.noticeBerry{background:#F1E6E9!important;color:#875D69!important}
+#filters select.nativePickerSource{
+ position:absolute!important;width:1px!important;height:1px!important;
+ opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important;
+}
+#filters .pickerTrigger{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ min-width:0;min-height:44px;padding:10px 15px!important;
+ border:1px solid var(--dg-line-strong)!important;border-radius:var(--dg-r-lg)!important;
+ background:var(--dg-surface)!important;color:var(--dg-ink)!important;
+ box-shadow:var(--dg-shadow-sm)!important;font:600 14px/1.2 var(--dg-font)!important;
+}
+#filters .pickerTrigger[data-picker-for="cityFilter"]{flex:1}
+#filters .pickerTrigger[data-picker-for="districtFilter"]{flex:2}
+.pickerValue{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickerChevron{color:var(--dg-muted);font-size:18px;line-height:1}
+#pickerOverlay{
+ position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;
+ justify-content:center;padding:12px;box-sizing:border-box;
+}
+#pickerOverlay[hidden]{display:none!important}
+.pickerBackdrop{position:absolute;inset:0;background:rgba(38,39,45,.28);opacity:0;transition:opacity 180ms ease}
+.pickerSheet{
+ position:relative;width:min(100%,480px);max-height:min(72vh,620px);
+ display:flex;flex-direction:column;gap:12px;padding:12px;
+ background:#fff;border:1px solid var(--dg-line);border-radius:26px;
+ box-shadow:0 18px 48px rgba(35,36,43,.22);
+ transform:translateY(18px) scale(.985);opacity:0;
+ transition:transform 200ms cubic-bezier(.2,.7,.25,1),opacity 180ms ease;
+}
+#pickerOverlay.pickerOpen .pickerBackdrop{opacity:1}
+#pickerOverlay.pickerOpen .pickerSheet{transform:translateY(0) scale(1);opacity:1}
+.pickerHandle{width:38px;height:4px;border-radius:99px;background:#D9D9DE;align-self:center}
+.pickerTitle{font:650 17px/1.25 var(--dg-font);color:var(--dg-ink);text-align:center;padding:2px 0 4px}
+.pickerOptions{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+.pickerOption{
+ min-height:46px!important;width:100%;text-align:left;padding:11px 14px!important;
+ border:1px solid transparent!important;border-radius:15px!important;
+ background:#F4F3F5!important;color:var(--dg-ink)!important;
+ font:500 14px/1.3 var(--dg-font)!important;box-shadow:none!important;
+}
+.pickerOption.selected{
+ background:#E5ECE7!important;border-color:#CBD8CF!important;
+ color:#587463!important;font-weight:650!important;
+}
+.pickerCancel{
+ width:100%;min-height:42px!important;border-radius:15px!important;
+ background:#fff!important;border:1px solid var(--dg-line)!important;
+ color:var(--dg-muted)!important;font:600 14px var(--dg-font)!important;
+}
+@media(max-width:390px){
+ #filters .pickerTrigger{min-height:42px;padding:9px 12px!important;font-size:13px!important}
+ .pickerSheet{padding:10px;border-radius:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ .pickerBackdrop,.pickerSheet{transition:none!important}
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -1562,11 +1643,62 @@ function filteredPharmacies(){
 function syncMarkerFilterControls(){document.querySelectorAll('.legend-filter button[data-filter],.legend-filter[data-filter]').forEach(x=>{const key=x.dataset.filter;if(key in markerFilters)x.setAttribute('aria-pressed',String(markerFilters[key]));});}
 function setMarkerFilter(key){if(!(key in markerFilters))return;markerFilters[key]=!markerFilters[key];syncMarkerFilterControls();markers();if(tab==='list')panel();}
 document.addEventListener('click',e=>{const b=e.target.closest('#markerLegend button[data-filter]');if(b)setMarkerFilter(b.dataset.filter);});
-function optionsFor(el,values,chosen){el.replaceChildren();for(const [v,label] of values){const o=document.createElement('option');o.value=v;o.textContent=label;el.append(o)}el.value=chosen;}
+function optionsFor(el,values,chosen){
+ el.replaceChildren();
+ for(const [v,label] of values){const o=document.createElement('option');o.value=v;o.textContent=label;el.append(o)}
+ el.value=chosen;
+ syncPicker(el);
+}
+let pickerOverlay=null,pickerTarget=null;
+function pickerLabel(el){return el.options[el.selectedIndex]?.textContent||'';}
+function syncPicker(el){
+ const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
+ if(trigger){const label=trigger.querySelector('.pickerValue');if(label)label.textContent=pickerLabel(el);}
+}
+function closePicker(){
+ if(!pickerOverlay)return;
+ pickerOverlay.classList.remove('pickerOpen');
+ setTimeout(()=>{if(pickerOverlay&&!pickerOverlay.classList.contains('pickerOpen'))pickerOverlay.hidden=true;},180);
+ pickerTarget=null;
+}
+function openPicker(el){
+ if(!pickerOverlay)return;
+ pickerTarget=el;
+ const title=pickerOverlay.querySelector('.pickerTitle');
+ title.textContent=el.id==='cityFilter'?'Выбрать город':'Выбрать район';
+ const list=pickerOverlay.querySelector('.pickerOptions');list.replaceChildren();
+ [...el.options].forEach(option=>{
+  const item=document.createElement('button');item.type='button';item.className='pickerOption';
+  item.textContent=option.textContent;
+  if(option.value===el.value)item.classList.add('selected');
+  item.onclick=()=>{
+   el.value=option.value;el.dispatchEvent(new Event('change',{bubbles:true}));
+   closePicker();
+  };
+  list.append(item);
+ });
+ pickerOverlay.hidden=false;
+ requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
+}
+function initPickers(){
+ const filters=$('filters');
+ ['cityFilter','districtFilter'].forEach(id=>{
+  const el=$(id);el.classList.add('nativePickerSource');
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='pickerTrigger';trigger.dataset.pickerFor=id;
+  trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron">⌄</span>';
+  trigger.onclick=()=>openPicker(el);
+  filters.insertBefore(trigger,el);
+ });
+ pickerOverlay=document.createElement('div');pickerOverlay.id='pickerOverlay';pickerOverlay.hidden=true;
+ pickerOverlay.innerHTML='<div class="pickerBackdrop"></div><section class="pickerSheet" role="dialog" aria-modal="true"><div class="pickerHandle"></div><div class="pickerTitle"></div><div class="pickerOptions"></div><button type="button" class="pickerCancel">Отмена</button></section>';
+ pickerOverlay.querySelector('.pickerBackdrop').onclick=closePicker;
+ pickerOverlay.querySelector('.pickerCancel').onclick=closePicker;
+ document.body.append(pickerOverlay);
+}
 function updateFilters(){const cities=[...new Set(['Минск',...pharmacies.map(p=>p.city).filter(Boolean)])];optionsFor($('cityFilter'),[['','Все города'],...cities.map(x=>[x,x])],cityFilter);const districts=[...new Set([...(cityFilter==='Минск'?minskDistricts:[]),...pharmacies.filter(p=>!cityFilter||p.city===cityFilter).map(p=>p.district).filter(Boolean)])];if(!districts.includes(districtFilter))districtFilter='';optionsFor($('districtFilter'),[['','Все районы'],...districts.map(x=>[x,x])],districtFilter);}
 function updateStatus(){$('status').textContent=(cityFilter||'Все города')+' · '+visiblePharmacies().length+' аптек';}
 function applyFilters(){current=null;$('detail').hidden=true;updateFilters();updateStatus();markers(true);switchTab(tab);}
-$('cityFilter').onchange=()=>{cityFilter=$('cityFilter').value;districtFilter='';applyFilters()};$('districtFilter').onchange=()=>{districtFilter=$('districtFilter').value;applyFilters()};updateFilters();syncOverlayLayout();
+$('cityFilter').onchange=()=>{cityFilter=$('cityFilter').value;districtFilter='';applyFilters()};$('districtFilter').onchange=()=>{districtFilter=$('districtFilter').value;applyFilters()};initPickers();updateFilters();syncOverlayLayout();
 function text(parent,tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;parent.append(e);return e}function button(parent,s,fn,cls){const b=text(parent,'button',s,cls);b.onclick=fn;return b}function notice(s){
  const el=$('notice');
  const msg=String(s||'');
@@ -1599,7 +1731,7 @@ function activeProblem(p){
 }
 function days(p){const v=history(p)[0];return v?Math.max(0,Math.floor((Date.now()-Date.parse(v.visited_at))/86400000)):Infinity}
 function color(p){
- if(activeProblem(p))return '#A97883';
+ if(activeProblem(p))return '#B77D88';
  return refillColor(p);
 }
 function state(p){
@@ -1624,10 +1756,18 @@ function refillState(p){
 }
 function refillColor(p){
  const v=refillVisit(p);
- if(!v)return '#A3A4AA';
- if(v.status==='empty')return '#B77D82';
+ if(!v)return '#9699A1';
+ if(v.status==='empty')return '#C17F85';
  const age=refillAge(v);
- return age<10?'#789783':age<25?'#C4A66F':'#B77D82';
+ return age<10?'#7FA18B':age<25?'#D0AD69':'#C17F85';
+}
+function markerColor(p){
+ if(activeProblem(p))return '#B77D88';
+ const v=refillVisit(p);
+ if(!v)return '#A7ADB4';
+ if(v.status==='empty')return '#C17F85';
+ const age=refillAge(v);
+ return age<10?'#82A98F':age<25?'#D5B36F':'#C17F85';
 }
 function displayProblemNote(note){const value=(note||'').trim();return ['проблемы с боксом','есть проблема',''].includes(value.toLowerCase())?'Есть проблема':value;}
 function issueState(p){
@@ -1727,7 +1867,7 @@ function show(p,center=false,keepTab=false){
   text(warning,'div','Проблема решена?','resolveQuestionText');
   const answer=text(warning,'div','','resolveAnswers');
   button(answer,'Да',()=>resolutionForm(p),'resolveYes');
- }else{const st=text(body,'p',state(p));st.style.color=color(p);st.style.fontWeight='700';}
+ }else{const st=text(body,'p',state(p));st.style.setProperty('--status-ink',color(p));st.style.fontWeight='700';}
  const d=text(body,'details','');text(d,'summary','История посещений');
  const h=history(p);if(!h.length)text(d,'p','Записей нет','muted');
  for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing'].includes(v.status)||v.status_note==='Проблема решена')?'—':'+'+v.cards_added,'historyCount');const historyStatus=text(r,'span',(['damaged','missing'].includes(v.status)?displayProblemNote(v.status_note):v.status_note) || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));historyStatus.style.color=['damaged','missing'].includes(v.status)?'#A97883':v.status==='empty'?'#B77D82':v.status==='enough'||v.status==='refilled'?'#789783':'#85858F';historyStatus.style.fontWeight='650';}
@@ -1988,13 +2128,13 @@ function resolutionForm(p){
  });
 }
 
-function markers(fit=false){const baseSize=Math.max(11,Math.min(19,11+(map.getZoom()-10)*2));layer.clearLayers();const bounds=[];for(const p of filteredPharmacies()){if(!valid(p))continue;const pos=[p.latitude,p.longitude];bounds.push(pos);const c=color(p);const cross=activeProblem(p);const size=baseSize+(cross||c==='#B77D82'||c==='#C4A66F'?4:0);const symbol=cross?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="white" stroke-width="8" stroke-linecap="round"/><path d="M5 5L19 19M19 5L5 19" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>':'';L.marker(pos,{zIndexOffset:cross?2000:(c==='#B77D82'||c==='#C4A66F'?1000:0),icon:L.divIcon({className:'',html:'<div class="dot '+(selected.includes(p.id)?'picked ':'')+(cross?'cross':'')+'" style="background:'+c+'">'+symbol+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(layer).on('click',()=>show(p));}if(fit&&bounds.length)map.fitBounds(bounds,{padding:[35,80],maxZoom:14});$('routeLabel').textContent='Маршрут'+(selected.length?' · '+selected.length:'')}
+function markers(fit=false){const baseSize=Math.max(11,Math.min(19,11+(map.getZoom()-10)*2));layer.clearLayers();const bounds=[];for(const p of filteredPharmacies()){if(!valid(p))continue;const pos=[p.latitude,p.longitude];bounds.push(pos);const c=markerColor(p);const cross=activeProblem(p);const size=baseSize+(cross||c==='#C17F85'||c==='#D5B36F'?4:0);const symbol=cross?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="white" stroke-width="8" stroke-linecap="round"/><path d="M5 5L19 19M19 5L5 19" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>':'';L.marker(pos,{zIndexOffset:cross?2000:(c==='#C17F85'||c==='#D5B36F'?1000:0),icon:L.divIcon({className:'',html:'<div class="dot '+(selected.includes(p.id)?'picked ':'')+(cross?'cross':'')+'" style="background:'+c+'">'+symbol+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(layer).on('click',()=>show(p));}if(fit&&bounds.length)map.fitBounds(bounds,{padding:[35,80],maxZoom:14});$('routeLabel').textContent='Маршрут'+(selected.length?' · '+selected.length:'')}
 function switchTab(t,draw=true){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('panel').hidden=t==='map';$('overdue').hidden=t!=='map';if(t!=='map')$('detail').hidden=true;else if(draw&&current)show(current);if(t!=='map'&&draw)panel();syncOverlayLayout()}
-function row(el,p,route=false){const r=text(el,'div','','item');const b=button(r,'',()=>show(p,false,tab!=='map'));text(b,'strong',p.pr_number+' · '+p.address);const statusLine=text(b,'small',refillState(p));statusLine.style.color=refillColor(p);statusLine.style.fontWeight='700';const issueLine=issueState(p);if(issueLine){const issueText=text(b,'small',issueLine);issueText.style.color='#A97883';issueText.style.fontWeight='700'}if(route){button(r,'×',()=>toggle(p),'remove').setAttribute('aria-label','Убрать из маршрута')}else{const inRoute=selected.includes(p.id);const add=button(r,inRoute?'✓':'+',()=>toggle(p),'addRoute');add.setAttribute('aria-label',inRoute?'Убрать из маршрута':'Добавить в маршрут');add.title=inRoute?'Убрать из маршрута':'Добавить в маршрут';add.disabled=!inRoute&&(!valid(p)||selected.length>=15)}}
+function row(el,p,route=false){const r=text(el,'div','','item');const b=button(r,'',()=>show(p,false,tab!=='map'));text(b,'strong',p.pr_number+' · '+p.address);const statusLine=text(b,'small',refillState(p));statusLine.style.setProperty('--status-ink',refillColor(p));statusLine.style.fontWeight='700';const issueLine=issueState(p);if(issueLine){const issueText=text(b,'small',issueLine);issueText.style.setProperty('--status-ink','#B77D88');issueText.style.fontWeight='700'}if(route){button(r,'×',()=>toggle(p),'remove').setAttribute('aria-label','Убрать из маршрута')}else{const inRoute=selected.includes(p.id);const add=button(r,inRoute?'✓':'+',()=>toggle(p),'addRoute');add.setAttribute('aria-label',inRoute?'Убрать из маршрута':'Добавить в маршрут');add.title=inRoute?'Убрать из маршрута':'Добавить в маршрут';add.disabled=!inRoute&&(!valid(p)||selected.length>=15)}}
 function distance(a,b){const r=Math.PI/180;const dlat=(b[0]-a[0])*r,dlon=(b[1]-a[1])*r;return 2*6371*Math.asin(Math.min(1,Math.sqrt(Math.sin(dlat/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlon/2)**2)))}
 function locateForRoute(fn){if(!navigator.geolocation)return notice('Геолокация недоступна');navigator.geolocation.getCurrentPosition(p=>{position=[p.coords.latitude,p.coords.longitude];fn()},()=>notice('Разрешите геолокацию для оптимизации'),{timeout:10000,maximumAge:30000})}
 function optimize(){locateForRoute(()=>{const remaining=selected.map(id=>pharmacies.find(p=>p.id===id)).filter(p=>p&&valid(p));const ordered=[];let start=position;while(remaining.length){remaining.sort((a,b)=>distance(start,[a.latitude,a.longitude])-distance(start,[b.latitude,b.longitude]));const p=remaining.shift();ordered.push(p);start=[p.latitude,p.longitude]}const cost=arr=>arr.reduce((sum,p,i)=>sum+distance(i?[arr[i-1].latitude,arr[i-1].longitude]:position,[p.latitude,p.longitude]),0);for(let pass=0;pass<15;pass++){let improved=false;for(let i=0;i<ordered.length-1;i++)for(let j=i+1;j<ordered.length;j++){const candidate=[...ordered.slice(0,i),...ordered.slice(i,j+1).reverse(),...ordered.slice(j+1)];if(cost(candidate)+0.001<cost(ordered)){ordered.splice(0,ordered.length,...candidate);improved=true}}if(!improved)break}selected=ordered.map(p=>p.id);markers();panel();notice('Очередность рассчитана по расстоянию между точками')})}
-$('overdue').onclick=()=>{current=null;$('detail').hidden=true;switchTab('list',false);const el=$('panel');el.replaceChildren();const candidates=visiblePharmacies().filter(p=>valid(p)&&color(p)!=='#21854c'&&color(p)!=='#bc7500').sort((a,b)=>days(a)===days(b)?a.pr_number-b.pr_number:days(a)>days(b)?-1:1);text(el,'h2','Давно не посещались · '+candidates.length);text(el,'p','Без истории, 25 дней и более или проблема.','muted');const refillCandidates=candidates.filter(p=>color(p)!=='#111111');if(refillCandidates.length)button(el,'Подобрать ближайшие (до 15)',()=>locateForRoute(()=>{selected=refillCandidates.slice().sort((a,b)=>distance(position,[a.latitude,a.longitude])-distance(position,[b.latitude,b.longitude])).slice(0,15).map(p=>p.id);markers();switchTab('route')}),'primary');for(const p of candidates){const r=text(el,'div','','item');const b=button(r,'',()=>show(p,false,true));text(b,'strong',p.pr_number+' · '+p.address);const statusLine=text(b,'small',refillState(p));statusLine.style.color=refillColor(p);statusLine.style.fontWeight='700';const issueLine=issueState(p);if(issueLine){const issueText=text(b,'small',issueLine);issueText.style.color='#A97883';issueText.style.fontWeight='700'}button(r,selected.includes(p.id)?'✓':'+',()=>{toggle(p);$('overdue').onclick()})}};
+$('overdue').onclick=()=>{current=null;$('detail').hidden=true;switchTab('list',false);const el=$('panel');el.replaceChildren();const candidates=visiblePharmacies().filter(p=>valid(p)&&color(p)!=='#21854c'&&color(p)!=='#bc7500').sort((a,b)=>days(a)===days(b)?a.pr_number-b.pr_number:days(a)>days(b)?-1:1);text(el,'h2','Давно не посещались · '+candidates.length);text(el,'p','Без истории, 25 дней и более или проблема.','muted');const refillCandidates=candidates.filter(p=>color(p)!=='#111111');if(refillCandidates.length)button(el,'Подобрать ближайшие (до 15)',()=>locateForRoute(()=>{selected=refillCandidates.slice().sort((a,b)=>distance(position,[a.latitude,a.longitude])-distance(position,[b.latitude,b.longitude])).slice(0,15).map(p=>p.id);markers();switchTab('route')}),'primary');for(const p of candidates){const r=text(el,'div','','item');const b=button(r,'',()=>show(p,false,true));text(b,'strong',p.pr_number+' · '+p.address);const statusLine=text(b,'small',refillState(p));statusLine.style.setProperty('--status-ink',refillColor(p));statusLine.style.fontWeight='700';const issueLine=issueState(p);if(issueLine){const issueText=text(b,'small',issueLine);issueText.style.setProperty('--status-ink','#B77D88');issueText.style.fontWeight='700'}button(r,selected.includes(p.id)?'✓':'+',()=>{toggle(p);$('overdue').onclick()})}};
 function panel(){const el=$('panel');const previousScrollTop=el.scrollTop;el.replaceChildren();el.style.paddingTop='16px';if(tab==='list'){el.style.paddingTop=($('markerLegend').offsetHeight+52)+'px';text(el,'h2','Аптеки · '+filteredPharmacies().length);const q=document.createElement('input');q.placeholder='Поиск по адресу или номеру';q.setAttribute('aria-label','Поиск аптек');q.value=listSearchValue;el.append(q);const list=text(el,'div','');function filter(){listSearchValue=q.value;list.replaceChildren();for(const p of filteredPharmacies())if((p.pr_number+' '+p.address+' '+p.name).toLowerCase().includes(listSearchValue.toLowerCase()))row(list,p)}q.oninput=filter;filter();el.scrollTop=previousScrollTop;return}text(el,'h2','Маршрут · '+selected.length+'/15');text(el,'p','Оптимизация по прямым расстояниям, без учёта дорог и пробок.','muted');if(selected.length){const routeActions=text(el,'div','','routeManageActions');const optimizeButton=button(routeActions,'Оптимизировать маршрут',optimize,'primary');optimizeButton.disabled=selected.length<2;const resetButton=button(routeActions,'Сбросить маршрут',()=>{selected=[];markers();panel();notice('Маршрут сброшен. Все аптеки удалены.')},'');resetButton.classList.add('routeResetButton');}const ps=selected.map(id=>pharmacies.find(p=>p.id===id)).filter(Boolean);if(!ps.length)text(el,'p','Выбери аптеки на карте.');for(const p of ps)row(el,p,true);if(ps.length){const c=ps.map(coords);for(let i=0;i<c.length;i+=5){const chunk=c.slice(i,i+5);const origin=i?c[i-1]:position?position.join(','):'';const a=text(el,'div','','actions');const y=text(a,'a',c.length>5?'Яндекс · этап '+(Math.floor(i/5)+1):'Яндекс Карты','action primary');y.href='https://yandex.ru/maps/?rtext='+encodeURIComponent([origin,...chunk].join('~'))+'&rtt=auto';y.target='_blank';y.rel='noopener noreferrer';}if(c.length<=5){const a=text(el,'div','','actions');const g=text(a,'a','Google Maps','action');g.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c[c.length-1])+'&travelmode=driving'+(c.length>1?'&waypoints='+encodeURIComponent(c.slice(0,-1).join('|')):'')+(position?'&origin='+encodeURIComponent(position.join(',')):'');g.target='_blank';g.rel='noopener noreferrer';}if(c.length>5)text(el,'p','Маршрут разбит на этапы до 5 аптек для совместимости с навигатором.','muted');button(el,'Очистить маршрут',()=>{selected=[];markers();panel()});}button(el,'Выбрать на карте',()=>{current=null;$('detail').hidden=true;switchTab('map')});el.scrollTop=previousScrollTop;}
 map.on('zoomend',()=>markers());map.on('click',()=>{current=null;$('detail').hidden=true;$('overdue').hidden=false});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));$('locate').onclick=()=>{if(!navigator.geolocation)return notice('Геолокация недоступна');navigator.geolocation.getCurrentPosition(p=>{position=[p.coords.latitude,p.coords.longitude];if(me)me.remove();me=L.circleMarker(position,{radius:8,color:'white',weight:3,fillColor:'#176ce0',fillOpacity:1}).addTo(map);map.setView(position,15)},()=>notice('Не удалось получить местоположение. Проверь разрешения.'),{timeout:10000})};async function load(){try{$('status').textContent='Загрузка…';[pharmacies,visits]=await Promise.all([get('pharmacies?select=*&order=pr_number'),get('visits?select=*&order=visited_at.desc,id.desc')]);selected=selected.filter(id=>pharmacies.some(p=>p.id===id));updateFilters();updateStatus();markers(false);if(tab!=='map')panel();else if(current){const p=pharmacies.find(p=>p.id===current.id);if(p)show(p);else{current=null;$('detail').hidden=true}}}catch(e){$('status').textContent='Ошибка подключения';notice(e.message)}}
 $('refresh').onclick=load;
