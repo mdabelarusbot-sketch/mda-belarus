@@ -530,19 +530,33 @@ function syncOverlayLayout(){
   const detailOpen=!$('detail').hidden;
   const overlayOpen=!$('visitOverlay').hidden;
   const suppressLegend=(tab==='route'||keyboardOpen||detailOpen||overlayOpen);
-  legend.hidden=suppressLegend;
-  $('locate').hidden=(tab!=='map'||keyboardOpen||detailOpen||overlayOpen);
+
+  // Measure the legend before toggling its visibility so controls never use a
+  // temporary zero height and then jump on the MutationObserver's next pass.
+  const previousHidden=legend.hidden;
+  const previousVisibility=legend.style.visibility;
+  legend.hidden=false;
+  legend.style.visibility='hidden';
   legend.style.top=(stageRect.top+10)+'px';
   legend.style.left=(stageRect.left+(compact?6:10))+'px';
   legend.style.right=(window.innerWidth-stageRect.right+(compact?6:10))+'px';
-  const legendBottom=(!suppressLegend)?legend.getBoundingClientRect().bottom:stageRect.top;
+  const legendHeight=legend.getBoundingClientRect().height;
+  legend.hidden=previousHidden;
+  legend.style.visibility=previousVisibility;
+
+  legend.hidden=suppressLegend;
+  $('locate').hidden=(tab!=='map'||keyboardOpen||detailOpen||overlayOpen);
+  const legendBottom=stageRect.top+10+legendHeight;
   const detailTop=(detailOpen||keyboardOpen||overlayOpen)?0:Math.max(0,legendBottom-stageRect.top+8);
   $('detail').style.top=detailTop+'px';
   $('detail').style.bottom='10px';
-  $('locate').style.top=(legend.offsetHeight+22)+'px';
+  $('locate').style.top=(legendHeight+22)+'px';
   const zoom=$('map').querySelector('.leaflet-top.leaflet-left');
-  if(zoom)zoom.style.top=(legend.offsetHeight+12)+'px';
-  if(tab==='list')$('panel').style.paddingTop=(suppressLegend?16:(legend.offsetHeight+52))+'px';
+  if(zoom)zoom.style.top=(legendHeight+12)+'px';
+
+  // Reserve the same legend space in list mode even while the legend is hidden
+  // behind an open card. Closing the card therefore does not move the list.
+  if(tab==='list')$('panel').style.paddingTop=(legendHeight+52)+'px';
 }
 window.addEventListener('resize',syncOverlayLayout);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',syncOverlayLayout);
@@ -919,7 +933,7 @@ function row(el,p,route=false){const r=text(el,'div','','item');const b=button(r
 function distance(a,b){const r=Math.PI/180;const dlat=(b[0]-a[0])*r,dlon=(b[1]-a[1])*r;return 2*6371*Math.asin(Math.min(1,Math.sqrt(Math.sin(dlat/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlon/2)**2)))}
 function locateForRoute(fn){if(!navigator.geolocation)return notice('Геолокация недоступна');navigator.geolocation.getCurrentPosition(p=>{position=[p.coords.latitude,p.coords.longitude];fn()},()=>notice('Разрешите геолокацию для оптимизации'),{timeout:10000,maximumAge:30000})}
 function optimize(){locateForRoute(()=>{const remaining=selected.map(id=>pharmacies.find(p=>p.id===id)).filter(p=>p&&valid(p));const ordered=[];let start=position;while(remaining.length){remaining.sort((a,b)=>distance(start,[a.latitude,a.longitude])-distance(start,[b.latitude,b.longitude]));const p=remaining.shift();ordered.push(p);start=[p.latitude,p.longitude]}const cost=arr=>arr.reduce((sum,p,i)=>sum+distance(i?[arr[i-1].latitude,arr[i-1].longitude]:position,[p.latitude,p.longitude]),0);for(let pass=0;pass<15;pass++){let improved=false;for(let i=0;i<ordered.length-1;i++)for(let j=i+1;j<ordered.length;j++){const candidate=[...ordered.slice(0,i),...ordered.slice(i,j+1).reverse(),...ordered.slice(j+1)];if(cost(candidate)+0.001<cost(ordered)){ordered.splice(0,ordered.length,...candidate);improved=true}}if(!improved)break}selected=ordered.map(p=>p.id);markers();panel();notice('Очередность рассчитана по расстоянию между точками')})}
-$('overdue').onclick=()=>{current=null;$('detail').hidden=true;switchTab('list',false);const el=$('panel');el.replaceChildren();const candidates=visiblePharmacies().filter(p=>valid(p)&&color(p)!=='#21854c'&&color(p)!=='#bc7500').sort((a,b)=>days(a)===days(b)?a.pr_number-b.pr_number:days(a)>days(b)?-1:1);text(el,'h2','Давно не посещались · '+candidates.length);text(el,'p','Без истории, 25 дней и более или проблема.','muted');const refillCandidates=candidates.filter(p=>color(p)!=='#111111');if(refillCandidates.length)button(el,'Подобрать ближайшие (до 15)',()=>locateForRoute(()=>{selected=refillCandidates.slice().sort((a,b)=>distance(position,[a.latitude,a.longitude])-distance(position,[b.latitude,b.longitude])).slice(0,15).map(p=>p.id);markers();switchTab('route')}),'primary');for(const p of candidates){const r=text(el,'div','','item');const b=button(r,'',()=>show(p,true));text(b,'strong',p.pr_number+' · '+p.address);const statusLine=text(b,'small',refillState(p));statusLine.style.color=refillColor(p);statusLine.style.fontWeight='700';const issueLine=issueState(p);if(issueLine){const issueText=text(b,'small',issueLine);issueText.style.color='#111111';issueText.style.fontWeight='700'}button(r,selected.includes(p.id)?'✓':'+',()=>{toggle(p);$('overdue').onclick()})}};
+$('overdue').onclick=()=>{current=null;$('detail').hidden=true;switchTab('list',false);const el=$('panel');el.replaceChildren();const candidates=visiblePharmacies().filter(p=>valid(p)&&color(p)!=='#21854c'&&color(p)!=='#bc7500').sort((a,b)=>days(a)===days(b)?a.pr_number-b.pr_number:days(a)>days(b)?-1:1);text(el,'h2','Давно не посещались · '+candidates.length);text(el,'p','Без истории, 25 дней и более или проблема.','muted');const refillCandidates=candidates.filter(p=>color(p)!=='#111111');if(refillCandidates.length)button(el,'Подобрать ближайшие (до 15)',()=>locateForRoute(()=>{selected=refillCandidates.slice().sort((a,b)=>distance(position,[a.latitude,a.longitude])-distance(position,[b.latitude,b.longitude])).slice(0,15).map(p=>p.id);markers();switchTab('route')}),'primary');for(const p of candidates){const r=text(el,'div','','item');const b=button(r,'',()=>show(p,false,true));text(b,'strong',p.pr_number+' · '+p.address);const statusLine=text(b,'small',refillState(p));statusLine.style.color=refillColor(p);statusLine.style.fontWeight='700';const issueLine=issueState(p);if(issueLine){const issueText=text(b,'small',issueLine);issueText.style.color='#111111';issueText.style.fontWeight='700'}button(r,selected.includes(p.id)?'✓':'+',()=>{toggle(p);$('overdue').onclick()})}};
 function panel(){const el=$('panel');const previousScrollTop=el.scrollTop;el.replaceChildren();el.style.paddingTop='16px';if(tab==='list'){el.style.paddingTop=($('markerLegend').offsetHeight+52)+'px';text(el,'h2','Аптеки · '+filteredPharmacies().length);const q=document.createElement('input');q.placeholder='Поиск по адресу или номеру';q.setAttribute('aria-label','Поиск аптек');q.value=listSearchValue;el.append(q);const list=text(el,'div','');function filter(){listSearchValue=q.value;list.replaceChildren();for(const p of filteredPharmacies())if((p.pr_number+' '+p.address+' '+p.name).toLowerCase().includes(listSearchValue.toLowerCase()))row(list,p)}q.oninput=filter;filter();el.scrollTop=previousScrollTop;return}text(el,'h2','Маршрут · '+selected.length+'/15');text(el,'p','Оптимизация по прямым расстояниям, без учёта дорог и пробок.','muted');if(selected.length>1)button(el,'Оптимизировать маршрут',optimize,'primary');const ps=selected.map(id=>pharmacies.find(p=>p.id===id)).filter(Boolean);if(!ps.length)text(el,'p','Выбери аптеки на карте.');for(const p of ps)row(el,p,true);if(ps.length){const c=ps.map(coords);for(let i=0;i<c.length;i+=5){const chunk=c.slice(i,i+5);const origin=i?c[i-1]:position?position.join(','):'';const a=text(el,'div','','actions');const y=text(a,'a',c.length>5?'Яндекс · этап '+(Math.floor(i/5)+1):'Яндекс Карты','action primary');y.href='https://yandex.ru/maps/?rtext='+encodeURIComponent([origin,...chunk].join('~'))+'&rtt=auto';y.target='_blank';y.rel='noopener noreferrer';}if(c.length<=5){const a=text(el,'div','','actions');const g=text(a,'a','Google Maps','action');g.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c[c.length-1])+'&travelmode=driving'+(c.length>1?'&waypoints='+encodeURIComponent(c.slice(0,-1).join('|')):'')+(position?'&origin='+encodeURIComponent(position.join(',')):'');g.target='_blank';g.rel='noopener noreferrer';}if(c.length>5)text(el,'p','Маршрут разбит на этапы до 5 аптек для совместимости с навигатором.','muted');button(el,'Очистить маршрут',()=>{selected=[];markers();panel()});}button(el,'Выбрать на карте',()=>{current=null;$('detail').hidden=true;switchTab('map')});el.scrollTop=previousScrollTop;}
 map.on('zoomend',()=>markers());map.on('click',()=>{current=null;$('detail').hidden=true;$('overdue').hidden=false});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));$('locate').onclick=()=>{if(!navigator.geolocation)return notice('Геолокация недоступна');navigator.geolocation.getCurrentPosition(p=>{position=[p.coords.latitude,p.coords.longitude];if(me)me.remove();me=L.circleMarker(position,{radius:8,color:'white',weight:3,fillColor:'#176ce0',fillOpacity:1}).addTo(map);map.setView(position,15)},()=>notice('Не удалось получить местоположение. Проверь разрешения.'),{timeout:10000})};async function load(){try{$('status').textContent='Загрузка…';[pharmacies,visits]=await Promise.all([get('pharmacies?select=*&order=pr_number'),get('visits?select=*&order=visited_at.desc,id.desc')]);selected=selected.filter(id=>pharmacies.some(p=>p.id===id));updateFilters();updateStatus();markers(false);if(tab!=='map')panel();else if(current){const p=pharmacies.find(p=>p.id===current.id);if(p)show(p);else{current=null;$('detail').hidden=true}}}catch(e){$('status').textContent='Ошибка подключения';notice(e.message)}}
 $('refresh').onclick=load;
