@@ -1077,6 +1077,406 @@ header .headerIdentity small{
 :root{--btn-main:#85858f;--btn-soft:#eeedef;--btn-soft-text:#505159;--btn-border:#dfdee4;--sage-main:#648b75;--sage-fill:#82a993;--sage-pale:#dce6df;--sage-ink:#476653;--berry-fill:#bc8790;--berry-pale:#eadce1;--berry-ink:#79505e;--berry-line:#d8c3cb;--ui-line:#e0dfe4;--ui-shadow:0 3px 12px #45474d0b}
 body,#app,#panel{background:#f7f7f8;color:#45474d} header,#filters{background:#f7f7f8!important} small,.muted{color:#777981} #detail,#detail .detailHeader,#detail .detailFooter,#markerLegend,nav{background:#fff!important;color:#45474d} #filters select,input,textarea{background:#eeedef!important;color:#505159!important;border-color:#dfdee4!important} #panel input{background:#fff!important} button:not(.primary),a.action:not(.primary){background:#eeedef!important;color:#505159!important;border-color:#dfdee4!important} button.primary,a.primary,nav button.active{background:#85858f!important;color:white!important;border-color:#85858f!important} #panel .item>button:first-child{background:#fff!important;color:#505159!important;border:1px solid #e6e5e9!important;box-shadow:none!important} #panel .item .addRoute[aria-label="Убрать из маршрута"]{background:#dadae1!important;color:#505159!important} #markerLegend .legend-filter[aria-pressed="true"]{background:#dfdfe4!important;color:#505159!important;border:1px solid #ceced5!important} #markerLegend .legend-filter[aria-pressed="false"]{background:#f3f2f4!important;color:#777981!important;border:1px solid #e6e5e9!important} nav button:not(.active){background:#f1f0f3!important;color:#666873!important} #panel .routeManageActions button.primary,#detail .routeAdded,#detail .resolveYes,#detail .visitChoices .refilled,#detail .visitChoices .enough{background:#dce6df!important;color:#476653!important;border-color:#c8d8cd!important} #panel .routeManageActions .routeResetButton,#detail .routeRemoved,#detail .visitChoices .empty,#detail .visitChoices .damaged,#panel .item .remove{background:#eadce1!important;color:#79505e!important;border-color:#d8c3cb!important} #detail .visitChoices .visitChoice.primary{outline:2px solid #85858f!important;outline-offset:1px} #notice.noticeSage{background:#dce6df!important;color:#365747!important} #notice.noticeBerry{background:#eadce1!important;color:#79505e!important} #detail .boxWarning{background:#f4eaed!important} button:focus-visible,a:focus-visible{outline-color:#85858f} #refresh:active{transform:translateY(-50%) scale(.965)!important}
 
+
+/* ==========================================================
+   v60 — DUSTY GRAPHITE DESIGN SYSTEM
+   Centralized visual layer. Existing application logic/layout
+   remains intact; this layer standardizes component styling.
+   ========================================================== */
+:root{
+  color-scheme:light;
+  --dg-bg:#F7F7F8;
+  --dg-surface:#FFFFFF;
+  --dg-surface-2:#F0EFF2;
+  --dg-surface-3:#DFDFE4;
+  --dg-ink:#45474D;
+  --dg-muted:#85858F;
+  --dg-subtle:#A1A1A9;
+  --dg-line:#E3E2E6;
+  --dg-line-strong:#D4D3D9;
+
+  --dg-sage:#829B8B;
+  --dg-sage-deep:#587463;
+  --dg-sage-pale:#E5ECE7;
+  --dg-sage-line:#CBD8CF;
+
+  --dg-berry:#B98793;
+  --dg-berry-deep:#875D69;
+  --dg-berry-pale:#F1E6E9;
+  --dg-berry-line:#DEC9CF;
+
+  --dg-green:#6E9C7D;
+  --dg-yellow:#C5A15F;
+  --dg-red:#B9787E;
+  --dg-grey:#A3A4AA;
+
+  --dg-r-xs:10px;
+  --dg-r-sm:13px;
+  --dg-r-md:17px;
+  --dg-r-lg:21px;
+  --dg-r-xl:25px;
+  --dg-pill:999px;
+
+  --dg-shadow-sm:0 2px 7px rgba(49,48,57,.045);
+  --dg-shadow-md:0 5px 16px rgba(49,48,57,.075);
+  --dg-shadow-lg:0 12px 32px rgba(49,48,57,.13);
+
+  --dg-font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --dg-weight-normal:400;
+  --dg-weight-medium:550;
+  --dg-weight-semibold:650;
+  --dg-weight-bold:750;
+
+  --dg-motion-fast:140ms;
+  --dg-motion:190ms;
+  --dg-ease:cubic-bezier(.2,.7,.25,1);
+}
+
+/* Typography: one family, controlled hierarchy, tabular figures. */
+html,body,button,input,textarea,select{
+  font-family:var(--dg-font)!important;
+}
+body{
+  color:var(--dg-ink)!important;
+  background:var(--dg-bg)!important;
+  font-size:15px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4,strong,b{
+  color:var(--dg-ink);
+  letter-spacing:-.025em;
+}
+h1{font-size:18px;font-weight:var(--dg-weight-bold);line-height:1.2}
+h2{font-size:21px;font-weight:var(--dg-weight-bold);line-height:1.25}
+small,.muted,.subtle{color:var(--dg-muted)!important}
+p{line-height:1.45}
+.item strong,#detail strong{font-weight:var(--dg-weight-semibold)}
+.status,.item .status,.item .refillStatus{font-weight:var(--dg-weight-semibold)}
+.historyRow,.historyCount,.number,.count,input[type=number]{
+  font-variant-numeric:tabular-nums;
+}
+
+/* Surfaces and cards. Keep existing dimensions and scrolling mechanics. */
+#detail,#panel,
+#visitOverlay #detail.editing{
+  color:var(--dg-ink)!important;
+  background:var(--dg-surface)!important;
+  border:1px solid rgba(69,71,77,.075)!important;
+  border-radius:var(--dg-r-xl)!important;
+  box-shadow:var(--dg-shadow-lg)!important;
+}
+#detail .detailHeader{
+  background:var(--dg-surface)!important;
+  border-radius:var(--dg-r-xl) var(--dg-r-xl) 0 0;
+  border-bottom:1px solid rgba(69,71,77,.055);
+}
+#detail .detailFooter,.visitFooter{
+  background:rgba(255,255,255,.98)!important;
+  border-top:1px solid var(--dg-line)!important;
+  border-radius:0 0 var(--dg-r-xl) var(--dg-r-xl);
+}
+.item{
+  border-bottom:1px solid var(--dg-line)!important;
+  padding:10px 0!important;
+}
+.item>button:first-child{
+  background:var(--dg-surface)!important;
+  border:1px solid transparent!important;
+  border-radius:var(--dg-r-md)!important;
+  box-shadow:none!important;
+  color:var(--dg-ink)!important;
+}
+.item>button:first-child:active{
+  background:var(--dg-surface-2)!important;
+}
+.historyRow{
+  padding:9px 10px;
+  border-radius:var(--dg-r-sm);
+  background:var(--dg-surface-2);
+}
+.boxWarning{
+  background:var(--dg-berry-pale)!important;
+  color:var(--dg-berry-deep)!important;
+  border:1px solid var(--dg-berry-line)!important;
+  border-radius:var(--dg-r-md)!important;
+  box-shadow:var(--dg-shadow-sm);
+}
+.boxWarning strong,.boxWarning small{color:var(--dg-berry-deep)!important}
+
+/* Unified controls. Semantic classes below retain their own purpose/colors. */
+button,a.action{
+  font-family:var(--dg-font)!important;
+  font-size:14px;
+  font-weight:var(--dg-weight-semibold);
+  line-height:1.2;
+  min-height:44px;
+  padding:10px 15px;
+  border:1px solid var(--dg-line-strong);
+  border-radius:var(--dg-r-md);
+  box-shadow:var(--dg-shadow-sm);
+  -webkit-tap-highlight-color:transparent;
+  transition:
+    transform var(--dg-motion) var(--dg-ease),
+    background-color var(--dg-motion-fast) ease,
+    border-color var(--dg-motion-fast) ease,
+    color var(--dg-motion-fast) ease,
+    box-shadow var(--dg-motion) ease,
+    filter var(--dg-motion-fast) ease;
+}
+button:active:not(:disabled),a.action:active{
+  transform:scale(.975)!important;
+  filter:brightness(.985);
+  box-shadow:inset 0 1px 3px rgba(45,44,52,.10),var(--dg-shadow-sm)!important;
+}
+button:disabled{
+  opacity:.46!important;
+  cursor:default;
+  box-shadow:none!important;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid rgba(130,155,139,.75)!important;
+  outline-offset:2px;
+}
+
+/* Neutral controls. */
+button:not(.primary):not(.refilled):not(.enough):not(.empty):not(.damaged):not(.danger):not(.routeAdded):not(.routeRemoved):not(.routeResetButton),
+a.action:not(.primary),
+#filters select,
+input,textarea,select{
+  color:var(--dg-ink);
+  background:var(--dg-surface-2);
+  border:1px solid var(--dg-line-strong);
+  border-radius:var(--dg-r-md);
+}
+input,textarea,select{
+  min-height:44px;
+  padding:10px 13px;
+  font-size:15px;
+  box-shadow:inset 0 1px 2px rgba(49,48,57,.025);
+}
+input::placeholder,textarea::placeholder{color:var(--dg-subtle)}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--dg-sage)!important;
+  box-shadow:0 0 0 3px rgba(130,155,139,.15)!important;
+  outline:none!important;
+}
+
+/* Primary actions: graphite; positive and negative actions keep semantic hues. */
+button.primary,a.primary{
+  color:#fff!important;
+  background:#777982!important;
+  border:1px solid #777982!important;
+  box-shadow:0 3px 10px rgba(74,75,84,.14)!important;
+}
+button.refilled,button.enough,.visitChoices .refilled,.visitChoices .enough,
+#detail .routeAdded,.positiveAction{
+  color:var(--dg-sage-deep)!important;
+  background:var(--dg-sage-pale)!important;
+  border:1px solid var(--dg-sage-line)!important;
+}
+button.empty,button.damaged,.visitChoices .empty,.visitChoices .damaged,
+button.danger,.negativeAction,#detail .routeRemoved,
+#panel .routeManageActions .routeResetButton{
+  color:var(--dg-berry-deep)!important;
+  background:var(--dg-berry-pale)!important;
+  border:1px solid var(--dg-berry-line)!important;
+}
+#detail .routeAdded,#detail .routeRemoved{
+  font-weight:var(--dg-weight-bold)!important;
+}
+#detail .routeAdded{box-shadow:0 3px 10px rgba(88,116,99,.10)!important}
+#detail .routeRemoved{box-shadow:0 3px 10px rgba(135,93,105,.09)!important}
+
+/* Legend and filter chips: quiet surfaces, clear active state. */
+#markerLegend,.legend{
+  background:rgba(255,255,255,.96)!important;
+  border:1px solid var(--dg-line)!important;
+  border-radius:var(--dg-r-lg)!important;
+  box-shadow:var(--dg-shadow-md)!important;
+  backdrop-filter:blur(12px);
+}
+.legend-filter{
+  font-family:var(--dg-font)!important;
+  font-size:11px!important;
+  font-weight:var(--dg-weight-semibold)!important;
+  color:var(--dg-muted)!important;
+  background:var(--dg-surface-2)!important;
+  border:1px solid transparent!important;
+  border-radius:var(--dg-pill)!important;
+  box-shadow:none!important;
+}
+.legend-filter[aria-pressed="true"]{
+  color:var(--dg-ink)!important;
+  background:#fff!important;
+  border-color:var(--dg-line-strong)!important;
+  box-shadow:var(--dg-shadow-sm)!important;
+}
+.legend-filter[data-filter="green"][aria-pressed="true"]{background:#E7EEE9!important;border-color:#C9D8CD!important;color:#557360!important}
+.legend-filter[data-filter="yellow"][aria-pressed="true"]{background:#F2EDE2!important;border-color:#E0D3B7!important;color:#8C7449!important}
+.legend-filter[data-filter="red"][aria-pressed="true"]{background:#F2E7E8!important;border-color:#DFC7CA!important;color:#95646A!important}
+.legend-filter[data-filter="noHistory"][aria-pressed="true"]{background:#ECECF0!important;border:1px solid #D4D4DB!important;color:#696A74!important}
+.legend-filter[data-filter="replacement"][aria-pressed="true"]{background:var(--dg-berry-pale)!important;border:1px solid var(--dg-berry-line)!important;color:var(--dg-berry-deep)!important}
+.legend-filter:focus-visible{outline:2px solid var(--dg-sage)!important}
+
+/* Header, filters and navigation. */
+header{
+  background:var(--dg-bg)!important;
+  color:var(--dg-ink)!important;
+  border-bottom:1px solid rgba(69,71,77,.06);
+}
+header h1{color:var(--dg-ink)!important;font-weight:var(--dg-weight-bold)}
+header #status{color:var(--dg-muted)!important;font-weight:var(--dg-weight-normal)}
+#filters{
+  background:rgba(247,247,248,.96)!important;
+  border-radius:0 0 var(--dg-r-lg) var(--dg-r-lg)!important;
+}
+#filters select{
+  min-height:42px;
+  border-radius:var(--dg-r-md)!important;
+  font-weight:var(--dg-weight-medium);
+}
+nav{
+  background:rgba(255,255,255,.97)!important;
+  border-top:1px solid var(--dg-line)!important;
+  box-shadow:0 -4px 16px rgba(49,48,57,.035);
+  backdrop-filter:blur(12px);
+}
+nav button{
+  color:var(--dg-muted)!important;
+  background:transparent!important;
+  border:1px solid transparent!important;
+  border-radius:var(--dg-r-md)!important;
+  box-shadow:none!important;
+  font-size:12px!important;
+  font-weight:var(--dg-weight-medium)!important;
+}
+nav button.active{
+  color:var(--dg-ink)!important;
+  background:var(--dg-surface-2)!important;
+  border-color:var(--dg-line)!important;
+  font-weight:var(--dg-weight-bold)!important;
+}
+nav button span{font-size:21px}
+
+/* Map controls and floating utilities. */
+#locate,.leaflet-control-zoom a,#refresh,.close{
+  color:var(--dg-ink)!important;
+  background:rgba(255,255,255,.96)!important;
+  border:1px solid var(--dg-line)!important;
+  border-radius:var(--dg-r-md)!important;
+  box-shadow:var(--dg-shadow-md)!important;
+}
+#locate{width:46px;min-height:46px}
+.leaflet-control-zoom a{
+  border-radius:var(--dg-r-sm)!important;
+}
+#refresh{
+  min-width:42px;min-height:42px;padding:8px;
+  font-size:20px;
+}
+.close{min-width:36px;min-height:36px;padding:4px 10px}
+
+/* Visit and issue forms. */
+.visitChoices .visitChoice{
+  border-radius:var(--dg-r-md)!important;
+  font-family:var(--dg-font)!important;
+  font-weight:var(--dg-weight-semibold)!important;
+  box-shadow:var(--dg-shadow-sm);
+}
+.visitChoices .refilled,.visitChoices .enough{
+  background:var(--dg-sage-pale)!important;color:var(--dg-sage-deep)!important;
+  border:1px solid var(--dg-sage-line)!important;
+}
+.visitChoices .empty,.visitChoices .damaged{
+  background:var(--dg-berry-pale)!important;color:var(--dg-berry-deep)!important;
+  border:1px solid var(--dg-berry-line)!important;
+}
+.visitChoices .visitChoice.primary{
+  outline:2px solid var(--dg-sage)!important;
+  outline-offset:2px;
+}
+.visitFormFields label,.resolutionFields label{
+  color:var(--dg-ink);
+  font-size:13px;
+  font-weight:var(--dg-weight-semibold);
+}
+#detail .detailFooter button,.visitFooter button{
+  border-radius:var(--dg-r-md)!important;
+  font-weight:var(--dg-weight-bold)!important;
+}
+
+/* Route action pair: equal geometry, semantic muted colors. */
+#panel .routeManageActions{gap:9px!important}
+#panel .routeManageActions button{
+  min-height:44px;
+  border-radius:var(--dg-r-md)!important;
+  font-family:var(--dg-font)!important;
+  font-size:13px!important;
+  font-weight:var(--dg-weight-semibold)!important;
+  box-shadow:var(--dg-shadow-sm)!important;
+}
+#panel .routeManageActions button.primary{
+  color:var(--dg-sage-deep)!important;
+  background:var(--dg-sage-pale)!important;
+  border:1px solid var(--dg-sage-line)!important;
+}
+#panel .routeManageActions .routeResetButton{
+  color:var(--dg-berry-deep)!important;
+  background:var(--dg-berry-pale)!important;
+  border:1px solid var(--dg-berry-line)!important;
+}
+
+/* System notices retain their header takeover, now use the same tokens. */
+#notice{
+  font-family:var(--dg-font)!important;
+  font-size:clamp(18px,4.4vw,22px)!important;
+  font-weight:var(--dg-weight-bold)!important;
+  line-height:1.25!important;
+  letter-spacing:-.02em;
+  border:2px solid #45474D!important;
+  border-radius:var(--dg-r-lg)!important;
+  box-shadow:0 9px 24px rgba(49,48,57,.20),0 2px 5px rgba(49,48,57,.10)!important;
+}
+#notice.noticeSage{background:var(--dg-sage-pale)!important;color:var(--dg-sage-deep)!important}
+#notice.noticeBerry{background:var(--dg-berry-pale)!important;color:var(--dg-berry-deep)!important}
+
+/* Authentication screen and service acknowledgement. */
+#loginScreen{
+  background:var(--dg-bg)!important;
+  color:var(--dg-ink)!important;
+}
+#loginCard{
+  background:var(--dg-surface)!important;
+  border:1px solid var(--dg-line)!important;
+  border-radius:var(--dg-r-xl)!important;
+  box-shadow:var(--dg-shadow-lg)!important;
+}
+#loginCard h1,#loginCard h2{color:var(--dg-ink)!important}
+#loginCard input,#loginCard button{border-radius:var(--dg-r-md)!important}
+#serviceThanks{
+  border-radius:var(--dg-r-lg)!important;
+  box-shadow:var(--dg-shadow-md)!important;
+}
+
+/* Responsive polish without changing the existing interaction geometry. */
+@media(max-width:390px){
+  body{font-size:14px}
+  button,a.action{font-size:13px}
+  #detail,#panel,#visitOverlay #detail.editing{border-radius:var(--dg-r-lg)!important}
+  #detail .detailHeader{border-radius:var(--dg-r-lg) var(--dg-r-lg) 0 0}
+  #detail .detailFooter{border-radius:0 0 var(--dg-r-lg) var(--dg-r-lg)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
