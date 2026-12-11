@@ -1800,6 +1800,78 @@ nav button span{font-size:21px}
  will-change:transform,opacity!important;
 }
 
+
+/* v70: reliable compact city/district popovers in Telegram WebView. */
+#pickerOverlay{
+ position:fixed!important;
+ z-index:2147483646!important;
+ pointer-events:auto!important;
+ display:block!important;
+ inset:auto!important;
+ padding:0!important;
+ height:auto!important;
+}
+#pickerOverlay[hidden]{display:none!important;pointer-events:none!important}
+#pickerOverlay .pickerSheet{width:100%!important;max-height:none!important;overflow:visible!important}
+#pickerOverlay .pickerOptions{max-height:min(64vh,560px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#pickerOverlay.cityPicker .pickerOptions,
+#pickerOverlay.districtPicker .pickerOptions{max-height:none!important;overflow:visible!important}
+#pickerOverlay .pickerOption{width:100%!important;white-space:nowrap!important;min-height:42px!important}
+.pickerTrigger{position:relative!important;z-index:2!important;pointer-events:auto!important;touch-action:manipulation!important}
+
+
+/* v70: single synchronized card handoff; no second entrance animation. */
+#detail.instantSwap{
+ transition:none!important;
+ animation:none!important;
+}
+#detailSwipeUnderlay{
+ z-index:1099!important;
+ opacity:0!important;
+ transform:scale(.9)!important;
+ visibility:visible!important;
+ will-change:transform,opacity!important;
+}
+#detail.swipeDismiss{z-index:1100!important}
+
+
+/* v70: refined problem editor — compact, balanced, and keyboard-safe. */
+#detail.problemEditing .problemNoteEditor{
+ left:16px!important;
+ right:16px!important;
+ bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 12px)!important;
+ max-width:480px!important;
+ padding:14px!important;
+ gap:10px!important;
+ border:1px solid #DADAE0!important;
+ border-radius:20px!important;
+ background:#FFFFFF!important;
+ box-shadow:0 10px 32px rgba(45,46,54,.18)!important;
+}
+#detail.problemEditing .problemNoteEditor textarea{
+ min-height:88px!important;
+ max-height:112px!important;
+ padding:13px 15px!important;
+ border:1px solid #D9D9DF!important;
+ border-radius:14px!important;
+ background:#F7F7F8!important;
+ color:#45474D!important;
+ font:400 15px/1.45 var(--dg-font,Inter,system-ui,sans-serif)!important;
+ outline:none!important;
+}
+#detail.problemEditing .problemNoteEditor textarea:focus{
+ border-color:#AEB9B1!important;
+ box-shadow:0 0 0 3px rgba(100,139,117,.12)!important;
+}
+#detail.problemEditing .problemNoteActions{gap:10px!important}
+#detail.problemEditing .problemNoteActions button{
+ min-height:48px!important;
+ border-radius:15px!important;
+ font-size:15px!important;
+ font-weight:600!important;
+ box-shadow:0 2px 6px rgba(35,36,43,.06)!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -1907,7 +1979,9 @@ function openPicker(el){
  pickerOverlay.style.left=popLeft+'px';
  pickerOverlay.style.top=(r.bottom+7)+'px';
  pickerOverlay.style.width=popWidth+'px';
- pickerOverlay.hidden=false;requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
+ pickerOverlay.hidden=false;
+ pickerOverlay.style.pointerEvents='auto';
+ requestAnimationFrame(()=>pickerOverlay.classList.add('pickerOpen'));
 }
 function initPickers(){
  const filters=$('filters');
@@ -1920,7 +1994,9 @@ function initPickers(){
  });
  pickerOverlay=document.createElement('div');pickerOverlay.id='pickerOverlay';pickerOverlay.hidden=true;
  pickerOverlay.innerHTML='<section class="pickerSheet" role="listbox"><div class="pickerOptions"></div></section>';
- document.addEventListener('pointerdown',e=>{if(!pickerOverlay.hidden&&!pickerOverlay.contains(e.target)&&!e.target.closest('.pickerTrigger'))closePicker();});
+ document.addEventListener('click',e=>{
+  if(!pickerOverlay.hidden&&!pickerOverlay.contains(e.target)&&!e.target.closest('.pickerTrigger'))closePicker();
+ });
  window.addEventListener('resize',closePicker);
  document.body.append(pickerOverlay);
 }
@@ -2139,7 +2215,7 @@ function makeSwipeUnderlay(){
  const clone=source.cloneNode(true);
  clone.id='detailSwipeUnderlay';
  clone.setAttribute('aria-hidden','true');
- clone.style.cssText='position:fixed!important;z-index:1099!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;transform:scale(.965)!important;transform-origin:center center!important;opacity:.82!important;transition:none!important;';
+ clone.style.cssText='position:fixed!important;z-index:1099!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;transform:scale(.9)!important;transform-origin:center center!important;opacity:0!important;visibility:visible!important;transition:none!important;';
  clone.style.top=rect.top+'px';clone.style.left=rect.left+'px';
  clone.style.width=rect.width+'px';clone.style.height=rect.height+'px';
  // Copy computed styles so the snapshot looks exactly like the real pharmacy card,
@@ -2562,6 +2638,7 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
    const duration=250;
    card.style.transition=`transform ${duration}ms cubic-bezier(.22,.72,.22,1),opacity ${duration}ms ease`;
    if(isVisit){
+    underlay.style.visibility='visible';
     underlay.style.transition=`transform ${duration}ms cubic-bezier(.22,.72,.22,1),opacity ${duration}ms ease`;
     requestAnimationFrame(()=>{
      card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.88)`;
@@ -2577,10 +2654,16 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
     if(card.classList.contains('swipeLeaving')&&card.firstElementChild===g.child){
      if(isVisit&&current){
       const pharmacy=current;
+      card.classList.add('instantSwap');
+      card.style.transition='none';
+      card.style.transform='none';
+      card.style.opacity='1';
       show(pharmacy,false,tab!=='map');
+      card.classList.add('instantSwap');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove('instantSwap')));
      }else closePharmacyCard();
     }
-   },duration+20);
+   },duration+5);
   }else reset();
  }
  card.addEventListener('touchstart',start,{passive:true});
