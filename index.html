@@ -1872,6 +1872,36 @@ nav button span{font-size:21px}
  box-shadow:0 2px 6px rgba(35,36,43,.06)!important;
 }
 
+
+/* v71: top-level editor, reliable Telegram touch pickers, and true two-layer swipe handoff. */
+#problemNoteEditorGlobal{
+ position:fixed!important;
+ z-index:2147483647!important;
+ left:12px!important;right:12px!important;
+ width:auto!important;max-width:480px!important;
+ margin:0 auto!important;padding:14px!important;
+ box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;gap:10px!important;
+ background:#FFFFFF!important;border:1px solid #DADAE0!important;
+ border-radius:20px!important;
+ box-shadow:0 12px 36px rgba(45,46,54,.24)!important;
+}
+#problemNoteEditorGlobal textarea{
+ display:block!important;width:100%!important;min-height:88px!important;max-height:112px!important;
+ box-sizing:border-box!important;padding:13px 15px!important;
+ border:1px solid #D9D9DF!important;border-radius:14px!important;
+ background:#F7F7F8!important;color:#45474D!important;
+ font:400 15px/1.45 var(--dg-font,Inter,system-ui,sans-serif)!important;
+}
+#problemNoteEditorGlobal textarea:focus{border-color:#AEB9B1!important;box-shadow:0 0 0 3px rgba(100,139,117,.12)!important;outline:none!important}
+#problemNoteEditorGlobal .problemNoteActions{display:flex!important;gap:10px!important;width:100%!important}
+#problemNoteEditorGlobal .problemNoteActions button{flex:1 1 0!important;min-height:48px!important;border-radius:15px!important;font:600 15px/1.2 var(--dg-font,Inter,system-ui,sans-serif)!important}
+#problemNoteEditorGlobal .problemNoteActions button:first-child{background:#DCE6DF!important;color:#476653!important;border:1px solid #C8D8CD!important}
+#problemNoteEditorGlobal .problemNoteActions button:last-child{background:#F1F0F3!important;color:#666873!important;border:1px solid #E1E0E5!important}
+#detail.problemEditing .problemNoteEditor{display:none!important}
+#detailSwipeUnderlay{will-change:transform,opacity!important;box-shadow:0 8px 28px rgba(45,46,54,.18)!important}
+#detail.swipeLeaving{z-index:1100!important}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -1969,7 +1999,9 @@ function openPicker(el){
   const item=document.createElement('button');item.type='button';item.className='pickerOption';
   item.textContent=option.textContent;
   if(option.value===el.value)item.classList.add('selected');
-  item.onclick=()=>{el.value=option.value;el.dispatchEvent(new Event('change',{bubbles:true}));closePicker();};
+  const choose=()=>{el.value=option.value;el.dispatchEvent(new Event('change',{bubbles:true}));closePicker();};
+  item.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();e.stopPropagation();choose();}});
+  item.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();choose();});
   list.append(item);
  });
  const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
@@ -1989,14 +2021,19 @@ function initPickers(){
   const el=$(id);el.classList.add('nativePickerSource');
   const trigger=document.createElement('button');trigger.type='button';trigger.className='pickerTrigger';trigger.dataset.pickerFor=id;
   trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron" aria-hidden="true"></span>';
-  trigger.onclick=()=>openPicker(el);
+  trigger.addEventListener('pointerup',e=>{
+   if(e.pointerType==='touch'){e.preventDefault();e.stopPropagation();openPicker(el);}
+  });
+  trigger.addEventListener('click',e=>{
+   if(e.detail===0||e.pointerType!=='touch'){e.preventDefault();e.stopPropagation();openPicker(el);}
+  });
   filters.insertBefore(trigger,el);
  });
  pickerOverlay=document.createElement('div');pickerOverlay.id='pickerOverlay';pickerOverlay.hidden=true;
  pickerOverlay.innerHTML='<section class="pickerSheet" role="listbox"><div class="pickerOptions"></div></section>';
  document.addEventListener('click',e=>{
   if(!pickerOverlay.hidden&&!pickerOverlay.contains(e.target)&&!e.target.closest('.pickerTrigger'))closePicker();
- });
+ },true);
  window.addEventListener('resize',closePicker);
  document.body.append(pickerOverlay);
 }
@@ -2212,30 +2249,49 @@ function makeSwipeUnderlay(){
  if(old)old.remove();
  if(source.hidden||!source.firstElementChild)return;
  const rect=source.getBoundingClientRect();
- const clone=source.cloneNode(true);
- clone.id='detailSwipeUnderlay';
- clone.setAttribute('aria-hidden','true');
- clone.style.cssText='position:fixed!important;z-index:1099!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;transform:scale(.9)!important;transform-origin:center center!important;opacity:0!important;visibility:visible!important;transition:none!important;';
- clone.style.top=rect.top+'px';clone.style.left=rect.left+'px';
- clone.style.width=rect.width+'px';clone.style.height=rect.height+'px';
- // Copy computed styles so the snapshot looks exactly like the real pharmacy card,
- // even though its descendants no longer match the #detail selector.
- const originals=[source,...source.querySelectorAll('*')];
- const copies=[clone,...clone.querySelectorAll('*')];
- originals.forEach((node,i)=>{
-  const copy=copies[i];if(!copy)return;
+ const layer=document.createElement('div');
+ layer.id='detailSwipeUnderlay';
+ layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:fixed!important;z-index:1099!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;transform:scale(.9)!important;transform-origin:center center!important;opacity:0!important;visibility:visible!important;transition:none!important;box-sizing:border-box!important;';
+ layer.style.top=rect.top+'px';layer.style.left=rect.left+'px';
+ layer.style.width=rect.width+'px';layer.style.height=rect.height+'px';
+ const rootStyle=getComputedStyle(source);
+ for(let j=0;j<rootStyle.length;j++){
+  const prop=rootStyle[j];
+  if(['position','z-index','transform','opacity','transition','display'].includes(prop))continue;
+  layer.style.setProperty(prop,rootStyle.getPropertyValue(prop));
+ }
+ const originals=[...source.querySelectorAll('*')];
+ originals.forEach(node=>{
   const cs=getComputedStyle(node);
   for(let j=0;j<cs.length;j++){
    const prop=cs[j];
-   if(prop==='position'||prop==='z-index'||prop==='transform'||prop==='opacity')continue;
-   copy.style.setProperty(prop,cs.getPropertyValue(prop));
+   node.style.setProperty(prop,cs.getPropertyValue(prop));
   }
  });
- document.body.append(clone);
+ while(source.firstChild)layer.append(source.firstChild);
+ document.body.append(layer);
 }
 function clearSwipeUnderlay(){
  const layer=document.getElementById('detailSwipeUnderlay');
  if(layer)layer.remove();
+}
+function promoteSwipeUnderlay(){
+ const layer=document.getElementById('detailSwipeUnderlay');
+ const detail=$('detail');
+ if(!layer||!detail)return false;
+ detail.replaceChildren(...Array.from(layer.childNodes));
+ layer.remove();
+ detail.classList.remove('visitMode','swipeLeaving','swipeDragging','instantSwap');
+ detail.classList.add('swipeDismiss');
+ detail.style.transition='none';
+ detail.style.transform='none';
+ detail.style.opacity='1';
+ detail.hidden=false;
+ requestAnimationFrame(()=>{detail.style.transition='';detail.style.transform='';detail.style.opacity='';});
+ $('overdue').hidden=tab!=='map';
+ syncOverlayLayout();
+ return true;
 }
 function visitForm(p){
  if(saving)return;
@@ -2355,25 +2411,41 @@ function visitForm(p){
 function editProblemNote(p,issue,target){
  if(saving||target.dataset.editing==='1')return;
  target.dataset.editing='1';
- const detail=$('detail');
- detail.classList.add('problemEditing');
- const wrap=document.createElement('div');wrap.className='problemNoteEditor';
- const input=document.createElement('textarea');input.value=(issue.status_note||'').trim();input.maxLength=160;input.rows=2;input.placeholder='Описание проблемы';
+ const placeholder=document.createComment('problem-note-editor-anchor');
+ target.replaceWith(placeholder);
+ const wrap=document.createElement('div');wrap.id='problemNoteEditorGlobal';wrap.className='problemNoteEditor';
+ const input=document.createElement('textarea');
+ input.value=(issue.status_note||'').trim();input.maxLength=160;input.rows=2;input.placeholder='Описание проблемы';
  const actions=document.createElement('div');actions.className='problemNoteActions';
  const save=button(actions,'Сохранить',async()=>{
   if(saving)return;saving=true;save.disabled=true;
   try{
    const r=await fetch(base+'/functions/v1/swift-worker',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionToken},body:JSON.stringify({pharmacy_id:p.id,status:'damaged',cards_added:0,status_note:input.value.trim()})});
-   if(r.status===401&&sessionToken){clearSession();showLogin('Сессия истекла. Войдите снова.');return}
+   if(r.status===401&&sessionToken){wrap.remove();placeholder.remove();clearSession();showLogin('Сессия истекла. Войдите снова.');return}
    if(!r.ok)throw Error('save');const result=await r.json();if(!result.success)throw Error('save');
-   detail.classList.remove('problemEditing');
+   wrap.remove();placeholder.remove();
    await load();const updated=pharmacies.find(x=>x.id===p.id);if(updated)show(updated,false,tab!=='map');
   }catch(e){notice('Не удалось сохранить описание проблемы');save.disabled=false;}
   finally{saving=false;}
  },'primary');
- button(actions,'Отмена',()=>{detail.classList.remove('problemEditing');wrap.replaceWith(target);target.dataset.editing='0';},'secondary');
- wrap.append(input,actions);target.replaceWith(wrap);
- requestAnimationFrame(()=>{input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);});
+ button(actions,'Отмена',()=>{
+  wrap.remove();
+  if(placeholder.parentNode)placeholder.replaceWith(target);
+  target.dataset.editing='0';
+ },'secondary');
+ wrap.append(input,actions);document.body.append(wrap);
+ const placeEditor=()=>{
+  const vv=window.visualViewport;
+  const top=vv?vv.offsetTop:0;
+  const height=vv?vv.height:window.innerHeight;
+  wrap.style.top=Math.max(8,top+height-wrap.offsetHeight-10)+'px';
+ };
+ if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',placeEditor);
+  window.visualViewport.addEventListener('scroll',placeEditor);
+  wrap._viewportCleanup=()=>{window.visualViewport.removeEventListener('resize',placeEditor);window.visualViewport.removeEventListener('scroll',placeEditor);};
+ }
+ requestAnimationFrame(()=>{placeEditor();input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);});
 }
 function resolutionForm(p){
  if(saving)return;
@@ -2632,7 +2704,6 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
   const dismissThreshold=Math.max(108,card.offsetWidth*0.28);
   if(g.drag&&Math.abs(g.dx)>=dismissThreshold&&Math.abs(g.dx)>Math.abs(g.dy)*1.4&&!saving&&card.firstElementChild===g.child){
    card.classList.add('swipeLeaving');
-   document.body.classList.remove('uiChromeHidden');
    const underlay=document.getElementById('detailSwipeUnderlay');
    const isVisit=card.classList.contains('visitMode')&&current&&underlay;
    const duration=250;
@@ -2653,14 +2724,7 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
    setTimeout(()=>{
     if(card.classList.contains('swipeLeaving')&&card.firstElementChild===g.child){
      if(isVisit&&current){
-      const pharmacy=current;
-      card.classList.add('instantSwap');
-      card.style.transition='none';
-      card.style.transform='none';
-      card.style.opacity='1';
-      show(pharmacy,false,tab!=='map');
-      card.classList.add('instantSwap');
-      requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove('instantSwap')));
+      promoteSwipeUnderlay();
      }else closePharmacyCard();
     }
    },duration+5);
