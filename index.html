@@ -568,6 +568,8 @@ function show(p,center=false,keepTab=false){
  button(top,'×',()=>{current=null;el.hidden=true;$('overdue').hidden=tab!=='map'},'close').setAttribute('aria-label','Закрыть');
  const body=text(el,'div','','detailScroll');
  text(body,'h2',p.address);
+ // Show pharmacy notes immediately below the address, before the current box status.
+ for(const s of [p.location_note,p.notes,p.opening_hours])if(s)text(body,'p',s,'muted');
  const latestVisit=history(p)[0];
  const unresolvedIssue=activeProblem(p);
  if(unresolvedIssue){
@@ -579,7 +581,6 @@ function show(p,center=false,keepTab=false){
   const answer=text(warning,'div','','resolveAnswers');
   button(answer,'Да',()=>resolutionForm(p),'resolveYes');
  }else{const st=text(body,'p',state(p));st.style.color=color(p);st.style.fontWeight='700';}
- for(const s of [p.opening_hours,p.location_note,p.notes])if(s)text(body,'p',s,'muted');
  const d=text(body,'details','');text(d,'summary','История посещений');
  const h=history(p);if(!h.length)text(d,'p','Записей нет','muted');
  for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing'].includes(v.status)||v.status_note==='Проблема решена')?'—':'+'+v.cards_added,'historyCount');text(r,'span',v.status_note || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
