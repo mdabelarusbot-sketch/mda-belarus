@@ -711,6 +711,7 @@ button:disabled:active{transform:none!important}
 
 /* v49 — route-add confirmation, then deliberate card dismissal. */
 #detail.routeAddConfirm{
+  pointer-events:none;
   transition:transform 220ms cubic-bezier(.2,.75,.25,1),box-shadow 220ms ease!important;
   box-shadow:0 18px 48px rgba(23,102,75,.22),0 0 0 2px rgba(23,102,75,.16)!important;
 }
@@ -859,13 +860,19 @@ function issueState(p){
 }
 function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p){
  if(selected.includes(p.id))selected=selected.filter(x=>x!==p.id);
- else if(selected.length<15&&valid(p))selected.push(p.id);
- else return notice('Можно выбрать до 15 аптек с координатами');
+ else if(selected.length<15&&valid(p)){selected.push(p.id);if(selected.length===15)notice('Маршрут заполнен — 15 аптек добавлено.');}
+ else return notice(selected.length>=15?'Маршрут заполнен. Максимум — 15 аптек.':'У этой аптеки нет координат для маршрута.');
  markers();
  if(tab==='route'||tab==='list')panel();
  else if(current)show(current);
 }
+function refreshRoutePanel(){
+ if(tab==='list'&&$('panel').querySelector('h2')?.textContent.startsWith('Давно не посещались')){const y=$('panel').scrollTop; $('overdue').onclick(); $('panel').scrollTop=y;}
+ else if(tab==='list'||tab==='route')panel();
+}
 function addPharmacyToRoute(p,btn){
+ const card=$('detail');
+ if(card.classList.contains('routeAddConfirm')||card.classList.contains('actionDismiss'))return;
  // The card button is a true toggle: add when absent, remove when already in the route.
  if(selected.includes(p.id)){
   selected=selected.filter(id=>id!==p.id);
@@ -873,7 +880,7 @@ function addPharmacyToRoute(p,btn){
   btn.classList.remove('routeAdded');
   btn.disabled=false;
   markers();
-  if(tab==='route'||tab==='list')panel();
+  if(tab==='list'&&$('panel').querySelector('h2')?.textContent.startsWith('Давно не посещались')){for(const r of $('panel').querySelectorAll('.item')){const b=r.querySelector('strong');if(b&&b.textContent===p.pr_number+' · '+p.address)r.lastElementChild.textContent='+';}}else refreshRoutePanel();
   return;
  }
 
@@ -891,7 +898,6 @@ function addPharmacyToRoute(p,btn){
  btn.classList.add('routeAdded');
  markers();
 
- const card=$('detail');
  card.classList.remove('actionDismiss','swipeLeaving','swipeDragging');
  card.classList.add('routeAddConfirm');
  card.style.transform='translate3d(0,0,0) scale(.985)';
@@ -899,15 +905,15 @@ function addPharmacyToRoute(p,btn){
 
  // Keep the confirmation visible, then close the card smoothly.
  setTimeout(()=>{
-  if(!current||current.id!==p.id)return;
+  if(!current||current.id!==p.id||!card.contains(btn))return;
   card.classList.remove('routeAddConfirm');
   card.classList.add('actionDismiss');
   card.style.transform='translate3d(0,12px,0) scale(.90)';
   card.style.opacity='0';
   setTimeout(()=>{
-   if(!current||current.id!==p.id)return;
+   if(!current||current.id!==p.id||!card.contains(btn))return;
    closePharmacyCard();
-   if(tab==='list'||tab==='route')panel();
+   refreshRoutePanel();
    if(selected.length===15)notice('Маршрут заполнен — 15 аптек добавлено.');
   },420);
  },520);
@@ -916,7 +922,7 @@ function closePharmacyCard(){
  const el=$('detail');
  current=null;
  closeVisitOverlay();
- el.classList.remove('swipeLeaving','swipeDragging','visitMode','editing');
+ el.classList.remove('swipeLeaving','swipeDragging','visitMode','editing','actionDismiss','routeAddConfirm');
  el.style.transform='';
  el.style.opacity='';
  el.hidden=true;
@@ -929,7 +935,7 @@ function show(p,center=false,keepTab=false){
  }
  current=p;
  if(!keepTab&&tab!=='map')switchTab('map',false);
- const el=$('detail');closeVisitOverlay();el.classList.remove('editing','visitMode','swipeLeaving','swipeDragging');el.classList.add('swipeDismiss');el._swipeClose=closePharmacyCard;el.style.transform='';el.style.opacity='';el.hidden=false;
+ const el=$('detail');closeVisitOverlay();el.classList.remove('editing','visitMode','swipeLeaving','swipeDragging','actionDismiss','routeAddConfirm');el.classList.add('swipeDismiss');el._swipeClose=closePharmacyCard;el.style.transform='';el.style.opacity='';el.hidden=false;
  $('overdue').hidden=tab!=='map';el.replaceChildren();
  const top=text(el,'div','','detailHeader');
  text(top,'small','ПР '+p.pr_number+' · '+p.name);
