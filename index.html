@@ -1902,6 +1902,26 @@ nav button span{font-size:21px}
 #detailSwipeUnderlay{will-change:transform,opacity!important;box-shadow:0 8px 28px rgba(45,46,54,.18)!important}
 #detail.swipeLeaving{z-index:1100!important}
 
+
+/* v72: single click activation for city/district pickers in Telegram WebView. */
+#filters .pickerTrigger{
+ position:relative!important;
+ z-index:20!important;
+ pointer-events:auto!important;
+ touch-action:manipulation!important;
+ cursor:pointer!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+#pickerOverlay{
+ z-index:2147483646!important;
+ pointer-events:auto!important;
+}
+#pickerOverlay .pickerOption{
+ pointer-events:auto!important;
+ touch-action:manipulation!important;
+ cursor:pointer!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -2000,7 +2020,7 @@ function openPicker(el){
   item.textContent=option.textContent;
   if(option.value===el.value)item.classList.add('selected');
   const choose=()=>{el.value=option.value;el.dispatchEvent(new Event('change',{bubbles:true}));closePicker();};
-  item.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();e.stopPropagation();choose();}});
+  // Click is synthesized by Android after touch; do not bind a second pointer handler.
   item.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();choose();});
   list.append(item);
  });
@@ -2021,11 +2041,12 @@ function initPickers(){
   const el=$(id);el.classList.add('nativePickerSource');
   const trigger=document.createElement('button');trigger.type='button';trigger.className='pickerTrigger';trigger.dataset.pickerFor=id;
   trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron" aria-hidden="true"></span>';
-  trigger.addEventListener('pointerup',e=>{
-   if(e.pointerType==='touch'){e.preventDefault();e.stopPropagation();openPicker(el);}
-  });
+  // Use one activation path only. Android Telegram WebView synthesizes click
+  // after touch/pointer events; handling both caused the picker to open then close.
   trigger.addEventListener('click',e=>{
-   if(e.detail===0||e.pointerType!=='touch'){e.preventDefault();e.stopPropagation();openPicker(el);}
+   e.preventDefault();
+   e.stopPropagation();
+   openPicker(el);
   });
   filters.insertBefore(trigger,el);
  });
