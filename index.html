@@ -689,6 +689,25 @@ input,textarea,select{
   button:active,a.action:active{transform:none}
 }
 
+
+/* v48 — tactile press feedback for every interactive button + route-add dismissal. */
+button,a.action{
+  -webkit-tap-highlight-color:transparent;
+  transform:translateZ(0);
+  transition:transform 190ms cubic-bezier(.2,.75,.25,1),
+             box-shadow 190ms ease,background-color 170ms ease,
+             border-color 170ms ease,color 170ms ease!important;
+}
+button:active:not(:disabled),a.action:active{
+  transform:scale(.965)!important;
+  box-shadow:inset 0 2px 5px rgba(20,45,31,.13),0 1px 2px rgba(20,45,31,.04)!important;
+}
+button:disabled:active{transform:none!important}
+#detail.actionDismiss{
+  transition:transform 240ms cubic-bezier(.2,.75,.25,1),opacity 240ms ease!important;
+  pointer-events:none;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -819,7 +838,22 @@ function issueState(p){
   ?'Есть проблема · '+note
   :'Есть проблема';
 }
-function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p){if(selected.includes(p.id))selected=selected.filter(x=>x!==p.id);else if(selected.length<15&&valid(p))selected.push(p.id);else return notice('Можно выбрать до 15 аптек с координатами');markers();if(tab==='route'||tab==='list')panel();else if(current)show(current)}
+function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p,closeAfterAdd=false){
+ const wasSelected=selected.includes(p.id);
+ if(wasSelected)selected=selected.filter(x=>x!==p.id);
+ else if(selected.length<15&&valid(p))selected.push(p.id);
+ else return notice('Можно выбрать до 15 аптек с координатами');
+ markers();
+ if(tab==='route'||tab==='list')panel();
+ if(closeAfterAdd&&!wasSelected&&current&&current.id===p.id){
+  const card=$('detail');
+  card.classList.remove('swipeLeaving','swipeDragging');
+  card.classList.add('actionDismiss');
+  card.style.transform='translate3d(0,10px,0) scale(.96)';
+  card.style.opacity='0';
+  setTimeout(()=>{if(current&&current.id===p.id)closePharmacyCard()},240);
+ }else if(current&&!(closeAfterAdd&&!wasSelected))show(current);
+}
 function closePharmacyCard(){
  const el=$('detail');
  current=null;
@@ -862,7 +896,7 @@ function show(p,center=false,keepTab=false){
  for(const v of h.slice(0,20)){const r=text(d,'div','','historyRow');text(r,'span',new Date(v.visited_at).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Europe/Minsk'}));text(r,'span',(['damaged','missing'].includes(v.status)||v.status_note==='Проблема решена')?'—':'+'+v.cards_added,'historyCount');text(r,'span',(['damaged','missing'].includes(v.status)?displayProblemNote(v.status_note):v.status_note) || (v.status==='enough'?'Достаточно':(labels[v.status]||v.status)));}
  const footer=text(el,'div','','detailFooter');const a=text(footer,'div','','actions');
  button(a,'Отметить посещение',()=>visitForm(p),'primary');
- button(a,selected.includes(p.id)?'✓ В маршруте':'＋ В маршрут',()=>toggle(p));
+ button(a,selected.includes(p.id)?'✓ В маршруте':'＋ В маршрут',()=>toggle(p,true));
  if(center&&valid(p))map.setView([p.latitude,p.longitude],16);
 }
 let accessCode='',sessionToken='',saving=false;
