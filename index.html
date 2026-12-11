@@ -1776,6 +1776,37 @@ nav button span{font-size:21px}
  max-height:none!important;
 }
 
+
+/* v75: give the resolution quantity dialog its own safe area above the mobile keyboard. */
+body.detailInputFocused #detail.visitMode{
+  position:fixed!important;
+  top:calc(var(--vv-top,0px) + 14px)!important;
+  bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-height,100dvh) + 14px)!important;
+  left:12px!important;
+  right:12px!important;
+  width:auto!important;
+  height:auto!important;
+  max-height:none!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:20px!important;
+  overflow:hidden!important;
+  z-index:2147482990!important;
+  background:#fff!important;
+  box-shadow:0 8px 30px rgba(0,0,0,.18)!important;
+}
+body.detailInputFocused #detail.visitMode .detailHeader{
+  flex:0 0 auto!important;
+  padding-top:12px!important;
+}
+body.detailInputFocused #detail.visitMode .detailScroll.visitScroll{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  padding-top:12px!important;
+  padding-bottom:12px!important;
+  overflow-y:auto!important;
+}
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
