@@ -477,7 +477,7 @@ body.detailInputFocused #markerLegend{display:none!important}
 #detail.swipeDismiss{
  touch-action:pan-y!important;
  will-change:transform,opacity;
- transition:transform 240ms cubic-bezier(.22,.72,.24,1),opacity 240ms ease!important;
+ transition:transform 360ms cubic-bezier(.2,.72,.22,1),opacity 360ms ease!important;
 }
 #detail.swipeDismiss .detailScroll{touch-action:pan-y!important}
 #detail.swipeDismiss.swipeDragging{transition:none!important;user-select:none}
@@ -495,6 +495,12 @@ body.detailInputFocused #markerLegend{display:none!important}
 }
 @media(min-width:560px){
   #detail{top:12px!important;right:14px!important;bottom:14px!important;left:14px!important}
+}
+
+
+/* v43: reclaim vertical room while the software keyboard is open. */
+body.detailInputFocused #app>nav{
+  display:none!important;
 }
 
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
@@ -1026,7 +1032,7 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
   if(e.touches.length!==1||card.hidden||card.firstElementChild!==gesture.child){reset();return;}
   const t=Array.from(e.touches).find(t=>t.identifier===gesture.id);if(!t)return;
   const g=gesture;g.dx=t.clientX-g.x;g.dy=t.clientY-g.y;
-  if(!g.drag){if(Math.abs(g.dy)>8&&Math.abs(g.dy)>=Math.abs(g.dx)){reset();return;}if(Math.abs(g.dx)>9&&Math.abs(g.dx)>Math.abs(g.dy)*1.25)g.drag=true;}
+  if(!g.drag){if(Math.abs(g.dy)>10&&Math.abs(g.dy)>=Math.abs(g.dx)*0.9){reset();return;}if(Math.abs(g.dx)>14&&Math.abs(g.dx)>Math.abs(g.dy)*1.35)g.drag=true;}
   if(!g.drag)return;
   if(e.cancelable)e.preventDefault();
   card.classList.add('swipeDragging');
@@ -1040,10 +1046,11 @@ function serviceThanks(){let el=$('serviceThanks');if(!el){el=document.createEle
   g.dx=t.clientX-g.x;g.dy=t.clientY-g.y;
   gesture=null;card.classList.remove('swipeDragging');
   if(g.drag)suppressClickUntil=Date.now()+400;
-  if(g.drag&&Math.abs(g.dx)>=65&&Math.abs(g.dx)>Math.abs(g.dy)*1.25&&!saving&&card.firstElementChild===g.child){
+  const dismissThreshold=Math.max(108,card.offsetWidth*0.28);
+  if(g.drag&&Math.abs(g.dx)>=dismissThreshold&&Math.abs(g.dx)>Math.abs(g.dy)*1.4&&!saving&&card.firstElementChild===g.child){
    card.classList.add('swipeLeaving');
-   card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.65)`;card.style.opacity='0';
-   setTimeout(()=>{if(card.classList.contains('swipeLeaving')&&card.firstElementChild===g.child)closePharmacyCard();},240);
+   card.style.transform=`translate3d(${g.dx>0?105:-105}vw,0,0) scale(.82)`;card.style.opacity='0';
+   setTimeout(()=>{if(card.classList.contains('swipeLeaving')&&card.firstElementChild===g.child)closePharmacyCard();},360);
   }else reset();
  }
  card.addEventListener('touchstart',start,{passive:true});
