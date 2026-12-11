@@ -1922,6 +1922,45 @@ nav button span{font-size:21px}
  cursor:pointer!important;
 }
 
+
+/* v73: restore real native city/district selects — reliable touch activation in Telegram. */
+#filters{
+ display:flex!important;
+ align-items:center!important;
+ gap:8px!important;
+}
+#filters select#cityFilter,
+#filters select#districtFilter{
+ position:relative!important;
+ display:block!important;
+ flex:1 1 0!important;
+ width:0!important;
+ min-width:0!important;
+ height:44px!important;
+ min-height:44px!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ clip-path:none!important;
+ visibility:visible!important;
+ padding:8px 34px 8px 13px!important;
+ border:1px solid #DADAE0!important;
+ border-radius:15px!important;
+ background:#FFFFFF!important;
+ color:#45474D!important;
+ font:600 14px/1.2 var(--dg-font,Inter,system-ui,sans-serif)!important;
+ box-shadow:0 2px 8px rgba(45,46,54,.07)!important;
+ appearance:auto!important;
+ -webkit-appearance:menulist!important;
+ touch-action:manipulation!important;
+}
+#filters .pickerTrigger{display:none!important}
+#pickerOverlay{display:none!important}
+@media(max-width:390px){
+ #filters select#cityFilter,#filters select#districtFilter{
+  height:42px!important;min-height:42px!important;font-size:13px!important;
+ }
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -2003,10 +2042,7 @@ function optionsFor(el,values,chosen){
 }
 let pickerOverlay=null,pickerTarget=null;
 function pickerLabel(el){return el.options[el.selectedIndex]?.textContent||'';}
-function syncPicker(el){
- const trigger=document.querySelector('[data-picker-for="'+el.id+'"]');
- if(trigger){const label=trigger.querySelector('.pickerValue');if(label)label.textContent=pickerLabel(el);}
-}
+function syncPicker(el){}
 function closePicker(){if(!pickerOverlay)return;pickerOverlay.classList.remove('pickerOpen');pickerOverlay.hidden=true;pickerTarget=null;}
 function openPicker(el){
  if(!pickerOverlay)return;
@@ -2037,26 +2073,20 @@ function openPicker(el){
 }
 function initPickers(){
  const filters=$('filters');
+ const overlay=document.getElementById('pickerOverlay');
+ if(overlay)overlay.remove();
+ filters.querySelectorAll('.pickerTrigger').forEach(el=>el.remove());
  ['cityFilter','districtFilter'].forEach(id=>{
-  const el=$(id);el.classList.add('nativePickerSource');
-  const trigger=document.createElement('button');trigger.type='button';trigger.className='pickerTrigger';trigger.dataset.pickerFor=id;
-  trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron" aria-hidden="true"></span>';
-  // Use one activation path only. Android Telegram WebView synthesizes click
-  // after touch/pointer events; handling both caused the picker to open then close.
-  trigger.addEventListener('click',e=>{
-   e.preventDefault();
-   e.stopPropagation();
-   openPicker(el);
-  });
-  filters.insertBefore(trigger,el);
+  const el=$(id);
+  if(!el)return;
+  el.classList.remove('nativePickerSource');
+  el.style.removeProperty('position');
+  el.style.removeProperty('width');
+  el.style.removeProperty('height');
+  el.style.removeProperty('opacity');
+  el.style.removeProperty('pointer-events');
+  el.style.removeProperty('clip-path');
  });
- pickerOverlay=document.createElement('div');pickerOverlay.id='pickerOverlay';pickerOverlay.hidden=true;
- pickerOverlay.innerHTML='<section class="pickerSheet" role="listbox"><div class="pickerOptions"></div></section>';
- document.addEventListener('click',e=>{
-  if(!pickerOverlay.hidden&&!pickerOverlay.contains(e.target)&&!e.target.closest('.pickerTrigger'))closePicker();
- },true);
- window.addEventListener('resize',closePicker);
- document.body.append(pickerOverlay);
 }
 function updateFilters(){const collator=new Intl.Collator('ru',{sensitivity:'base'});const cities=[...new Set(pharmacies.map(p=>p.city).filter(Boolean))].filter(x=>x!=='Минск').sort(collator.compare);optionsFor($('cityFilter'),[['','Все города'],...['Минск',...cities].map(x=>[x,x])],cityFilter);const districts=[...new Set([...(cityFilter==='Минск'?minskDistricts:[]),...pharmacies.filter(p=>!cityFilter||p.city===cityFilter).map(p=>p.district).filter(Boolean)])].sort(collator.compare);if(!districts.includes(districtFilter))districtFilter='';optionsFor($('districtFilter'),[['','Все районы'],...districts.map(x=>[x,x])],districtFilter);}
 function updateStatus(){$('status').textContent=(cityFilter||'Все города')+' · '+visiblePharmacies().length+' аптек';}
