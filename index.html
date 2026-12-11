@@ -1570,6 +1570,22 @@ nav button span{font-size:21px}
  .pickerBackdrop,.pickerSheet{transition:none!important}
 }
 
+
+/* v63: refined map markers and minimalist city/district chevrons. */
+#filters .pickerChevron{
+ display:inline-block;flex:0 0 8px;width:8px;height:8px;
+ border-right:1.6px solid #85858F;
+ border-bottom:1.6px solid #85858F;
+ transform:rotate(45deg) translateY(-2px);
+ transform-origin:center;
+ margin:0 3px 4px 8px;
+ font-size:0!important;line-height:0!important;
+ opacity:.9;
+}
+#filters .pickerTrigger:active .pickerChevron{
+ transform:rotate(45deg) translateY(0);
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -1685,7 +1701,7 @@ function initPickers(){
  ['cityFilter','districtFilter'].forEach(id=>{
   const el=$(id);el.classList.add('nativePickerSource');
   const trigger=document.createElement('button');trigger.type='button';trigger.className='pickerTrigger';trigger.dataset.pickerFor=id;
-  trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron">⌄</span>';
+  trigger.innerHTML='<span class="pickerValue"></span><span class="pickerChevron" aria-hidden="true"></span>';
   trigger.onclick=()=>openPicker(el);
   filters.insertBefore(trigger,el);
  });
@@ -1731,7 +1747,7 @@ function activeProblem(p){
 }
 function days(p){const v=history(p)[0];return v?Math.max(0,Math.floor((Date.now()-Date.parse(v.visited_at))/86400000)):Infinity}
 function color(p){
- if(activeProblem(p))return '#B77D88';
+ if(activeProblem(p))return '#B66F7D';
  return refillColor(p);
 }
 function state(p){
@@ -1757,17 +1773,17 @@ function refillState(p){
 function refillColor(p){
  const v=refillVisit(p);
  if(!v)return '#9699A1';
- if(v.status==='empty')return '#C17F85';
+ if(v.status==='empty')return '#B96F78';
  const age=refillAge(v);
- return age<10?'#7FA18B':age<25?'#D0AD69':'#C17F85';
+ return age<10?'#719B80':age<25?'#C99F4D':'#B96F78';
 }
 function markerColor(p){
  if(activeProblem(p))return '#B77D88';
  const v=refillVisit(p);
  if(!v)return '#A7ADB4';
- if(v.status==='empty')return '#C17F85';
+ if(v.status==='empty')return '#C66F78';
  const age=refillAge(v);
- return age<10?'#82A98F':age<25?'#D5B36F':'#C17F85';
+ return age<10?'#719B80':age<25?'#D5A94F':'#C66F78';
 }
 function displayProblemNote(note){const value=(note||'').trim();return ['проблемы с боксом','есть проблема',''].includes(value.toLowerCase())?'Есть проблема':value;}
 function issueState(p){
@@ -1965,13 +1981,13 @@ function visitForm(p){
    if(selectedStatus==='refilled'||selectedStatus==='enough')serviceThanks();
    else notice('Посещение сохранено');
    await load();
-   // A visit changes pharmacy status, not route membership.
-   selected=routeSnapshot.filter(id=>pharmacies.some(ph=>ph.id===id));
+   // A successfully visited pharmacy is removed from the active route.
+   // Keep every other route stop, but never reopen the pharmacy/visit card.
+   selected=routeSnapshot.filter(id=>id!==p.id&&pharmacies.some(ph=>ph.id===id));
    tab=sourceTab;
    markers();
+   closePharmacyCard();
    if(tab!=='map')panel();
-   const refreshed=pharmacies.find(x=>x.id===p.id);
-   if(refreshed)show(refreshed,false,keepTab);
   }catch(e){
    msg.textContent=e instanceof TypeError?'Ошибка подключения. Проверьте историю перед повтором.':'Не удалось сохранить посещение. Проверьте историю.';
   }finally{
@@ -2128,7 +2144,7 @@ function resolutionForm(p){
  });
 }
 
-function markers(fit=false){const baseSize=Math.max(11,Math.min(19,11+(map.getZoom()-10)*2));layer.clearLayers();const bounds=[];for(const p of filteredPharmacies()){if(!valid(p))continue;const pos=[p.latitude,p.longitude];bounds.push(pos);const c=markerColor(p);const cross=activeProblem(p);const size=baseSize+(cross||c==='#C17F85'||c==='#D5B36F'?4:0);const symbol=cross?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="white" stroke-width="8" stroke-linecap="round"/><path d="M5 5L19 19M19 5L5 19" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>':'';L.marker(pos,{zIndexOffset:cross?2000:(c==='#C17F85'||c==='#D5B36F'?1000:0),icon:L.divIcon({className:'',html:'<div class="dot '+(selected.includes(p.id)?'picked ':'')+(cross?'cross':'')+'" style="background:'+c+'">'+symbol+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(layer).on('click',()=>show(p));}if(fit&&bounds.length)map.fitBounds(bounds,{padding:[35,80],maxZoom:14});$('routeLabel').textContent='Маршрут'+(selected.length?' · '+selected.length:'')}
+function markers(fit=false){const baseSize=Math.max(11,Math.min(19,11+(map.getZoom()-10)*2));layer.clearLayers();const bounds=[];for(const p of filteredPharmacies()){if(!valid(p))continue;const pos=[p.latitude,p.longitude];bounds.push(pos);const c=markerColor(p);const cross=activeProblem(p);const size=baseSize+(cross||c==='#C66F78'||c==='#D5A94F'?4:0);const symbol=cross?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="white" stroke-width="8" stroke-linecap="round"/><path d="M5 5L19 19M19 5L5 19" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>':'';L.marker(pos,{zIndexOffset:cross?2000:(c==='#C66F78'||c==='#D5A94F'?1000:0),icon:L.divIcon({className:'',html:'<div class="dot '+(selected.includes(p.id)?'picked ':'')+(cross?'cross':'')+'" style="background:'+c+'">'+symbol+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(layer).on('click',()=>show(p));}if(fit&&bounds.length)map.fitBounds(bounds,{padding:[35,80],maxZoom:14});$('routeLabel').textContent='Маршрут'+(selected.length?' · '+selected.length:'')}
 function switchTab(t,draw=true){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('panel').hidden=t==='map';$('overdue').hidden=t!=='map';if(t!=='map')$('detail').hidden=true;else if(draw&&current)show(current);if(t!=='map'&&draw)panel();syncOverlayLayout()}
 function row(el,p,route=false){const r=text(el,'div','','item');const b=button(r,'',()=>show(p,false,tab!=='map'));text(b,'strong',p.pr_number+' · '+p.address);const statusLine=text(b,'small',refillState(p));statusLine.style.setProperty('--status-ink',refillColor(p));statusLine.style.fontWeight='700';const issueLine=issueState(p);if(issueLine){const issueText=text(b,'small',issueLine);issueText.style.setProperty('--status-ink','#B77D88');issueText.style.fontWeight='700'}if(route){button(r,'×',()=>toggle(p),'remove').setAttribute('aria-label','Убрать из маршрута')}else{const inRoute=selected.includes(p.id);const add=button(r,inRoute?'✓':'+',()=>toggle(p),'addRoute');add.setAttribute('aria-label',inRoute?'Убрать из маршрута':'Добавить в маршрут');add.title=inRoute?'Убрать из маршрута':'Добавить в маршрут';add.disabled=!inRoute&&(!valid(p)||selected.length>=15)}}
 function distance(a,b){const r=Math.PI/180;const dlat=(b[0]-a[0])*r,dlon=(b[1]-a[1])*r;return 2*6371*Math.asin(Math.min(1,Math.sqrt(Math.sin(dlat/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlon/2)**2)))}
