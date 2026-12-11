@@ -773,11 +773,310 @@ button:disabled:active{transform:none!important}
  opacity:.48!important;
 }
 
+
+/* v54 — softer route controls, matching the rest of the interface. */
+#panel .routeManageActions button{
+ border-radius:18px!important;
+ min-height:44px;
+ font-weight:700!important;
+ box-shadow:0 3px 10px rgba(24,48,35,.075)!important;
+ transition:transform 145ms cubic-bezier(.2,.75,.25,1),
+            box-shadow 145ms ease,background-color 160ms ease!important;
+}
+#panel .routeManageActions button.primary{
+ background:#34785d!important;
+ color:#fff!important;
+ border:1px solid rgba(38,105,76,.18)!important;
+}
+#panel .routeManageActions .routeResetButton{
+ background:#bd716b!important;
+ color:#fff!important;
+ border:1px solid rgba(160,77,70,.15)!important;
+ box-shadow:0 3px 10px rgba(130,65,58,.10)!important;
+}
+#panel .routeManageActions button:active:not(:disabled){
+ transform:scale(.975)!important;
+ box-shadow:inset 0 2px 4px rgba(20,45,31,.10)!important;
+}
+
+
+/* v55 — one calm sage-green button palette throughout the app. */
+:root{
+ --btn-main:#668875;
+ --btn-main-hover:#5c7e6a;
+ --btn-main-text:#fff;
+ --btn-soft:#e8efea;
+ --btn-soft-hover:#dce8df;
+ --btn-soft-text:#365747;
+ --btn-border:rgba(65,105,82,.16);
+}
+/* Main actions across pharmacy, visit, issue and route cards. */
+button.primary,
+a.primary,
+#panel .routeManageActions button.primary,
+#panel .routeManageActions .routeResetButton,
+#detail .routeAdded,
+#detail .routeRemoved,
+#detail .detailFooter button,
+.visitFooter button,
+.resolveYes,
+button.resolveYes{
+ background:var(--btn-main)!important;
+ color:var(--btn-main-text)!important;
+ border:1px solid rgba(69,112,86,.20)!important;
+ box-shadow:0 3px 11px rgba(48,83,62,.13)!important;
+}
+/* Secondary controls use the same hue, softened rather than introducing red/blue. */
+button:not(.primary),
+a.action:not(.primary),
+nav button,
+.item>button,
+#filters select,
+#locate,
+.leaflet-control-zoom,
+#panel .routeManageActions button:not(.primary){
+ background:var(--btn-soft)!important;
+ color:var(--btn-soft-text)!important;
+ border:1px solid var(--btn-border)!important;
+ box-shadow:0 2px 8px rgba(48,83,62,.055)!important;
+}
+/* Selected navigation/status choices stay in the same sage family. */
+nav button.active,
+button[aria-pressed="true"],
+.visitChoices button.primary,
+#detail .routeAdded{
+ background:var(--btn-main)!important;
+ color:#fff!important;
+ border-color:rgba(69,112,86,.20)!important;
+}
+/* Route reset is no longer a warning red; it is a quiet secondary action. */
+#panel .routeManageActions .routeResetButton{
+ background:var(--btn-soft)!important;
+ color:var(--btn-soft-text)!important;
+ border-color:var(--btn-border)!important;
+ box-shadow:0 2px 8px rgba(48,83,62,.055)!important;
+}
+/* Keep the pressed state tactile without shifting layout. */
+button:active:not(:disabled),
+a.action:active{
+ filter:brightness(.96);
+}
+
+
+/* v56 — preserve semantic colors: sage for positive actions, muted berry for warnings/problems. */
+:root{
+  --sage-main:#668875;
+  --sage-soft:#e8efea;
+  --sage-text:#365747;
+  --berry-main:#a97883;
+  --berry-main-hover:#986b76;
+  --berry-soft:#f3e8eb;
+  --berry-text:#79505b;
+  --berry-border:rgba(155,103,116,.22);
+}
+/* Positive / neutral actions remain in the sage family. */
+button.primary,
+a.primary,
+#panel .routeManageActions button.primary,
+#detail .routeAdded,
+nav button.active,
+button[aria-pressed="true"],
+.visitChoices button.primary{
+  background:var(--sage-main)!important;
+  color:#fff!important;
+  border-color:rgba(69,112,86,.20)!important;
+}
+/* Problem, removal, reset and destructive actions use a muted red-berry family. */
+#panel .routeManageActions .routeResetButton,
+#detail .routeRemoved,
+button.damaged,
+button.problem,
+button.resolveNo,
+button.danger,
+button.remove,
+.issueAction,
+.problemAction{
+  background:var(--berry-soft)!important;
+  color:var(--berry-text)!important;
+  border:1px solid var(--berry-border)!important;
+  box-shadow:0 3px 10px rgba(121,80,91,.08)!important;
+}
+/* Any red semantic accents inside buttons/cards are softened, not turned green. */
+#detail .routeRemoved{
+  background:var(--berry-main)!important;
+  color:#fff!important;
+  border-color:rgba(155,103,116,.25)!important;
+}
+button:active:not(:disabled),
+a.action:active{
+  filter:brightness(.97);
+}
+
+
+/* v57 — editorial sage + dusty-berry palette: calm, modern, semantically clear. */
+:root{
+  --sage-ink:#365747;
+  --sage-fill:#668875;
+  --sage-pale:#e8efea;
+  --berry-ink:#76505d;
+  --berry-fill:#a97883;
+  --berry-deep:#936a77;
+  --berry-pale:#f4eaed;
+  --berry-line:rgba(143,94,108,.24);
+}
+/* Problem status and warning surfaces: pale rose-lilac, not alarm-red. */
+.boxWarning{
+  background:var(--berry-pale)!important;
+  color:var(--berry-ink)!important;
+  border:1px solid rgba(143,94,108,.13)!important;
+  border-radius:18px!important;
+}
+.boxWarning small,
+.boxWarning .warningIssueText,
+.boxWarning .resolveQuestionText{
+  color:var(--berry-ink)!important;
+}
+.boxWarning .warningIssueFrame{
+  border-color:rgba(143,94,108,.34)!important;
+  background:rgba(255,255,255,.55)!important;
+  border-radius:12px!important;
+}
+.boxWarning .warningIssueIcon{color:var(--berry-fill)!important}
+.boxWarning .resolveProblem,
+.boxWarning .resolveNo{
+  background:rgba(169,120,131,.12)!important;
+  color:var(--berry-ink)!important;
+  border:1px solid var(--berry-line)!important;
+  border-radius:14px!important;
+}
+/* Problem choice button uses a dusty berry fill, not black. */
+.visitChoices .damaged,
+button.damaged,
+button.problem{
+  background:var(--berry-fill)!important;
+  color:#fff!important;
+  border:1px solid rgba(143,94,108,.22)!important;
+  border-radius:16px!important;
+  box-shadow:0 3px 11px rgba(118,80,93,.13)!important;
+}
+/* Removing / resetting is a destructive action: keep the red family, muted and polished. */
+#panel .routeManageActions .routeResetButton,
+#detail .routeRemoved,
+button.danger,
+button.remove,
+.issueAction,
+.problemAction{
+  background:var(--berry-pale)!important;
+  color:var(--berry-ink)!important;
+  border:1px solid var(--berry-line)!important;
+  border-radius:16px!important;
+  box-shadow:0 3px 10px rgba(118,80,93,.075)!important;
+}
+#detail .routeRemoved,
+#panel .routeManageActions .routeResetButton{
+  background:var(--berry-fill)!important;
+  color:#fff!important;
+  border-color:rgba(143,94,108,.22)!important;
+  box-shadow:0 4px 13px rgba(118,80,93,.16)!important;
+}
+/* Preserve a consistent soft press response across both color families. */
+button:active:not(:disabled){
+  filter:brightness(.96) saturate(.96);
+}
+
+
+/* v58 — centered app identity and prominent animated system messages in the header area. */
+header{
+ position:relative!important;
+ min-height:70px;
+ height:70px;
+ flex:0 0 70px;
+ justify-content:center!important;
+ align-items:center!important;
+ padding:7px 58px!important;
+ overflow:visible;
+}
+header .headerIdentity{
+ width:100%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ gap:2px;
+}
+header .headerIdentity h1{
+ font-size:18px;
+ line-height:1.2;
+ font-weight:750;
+ letter-spacing:-.35px;
+}
+header .headerIdentity small{
+ font-size:13px;
+ line-height:1.2;
+}
+#refresh{
+ position:absolute;
+ right:12px;
+ top:50%;
+ transform:translateY(-50%);
+ z-index:2;
+ border-radius:18px!important;
+}
+#notice{
+ position:absolute!important;
+ inset:4px 8px!important;
+ z-index:10!important;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:8px 18px!important;
+ border:2px solid #202522!important;
+ border-radius:20px!important;
+ box-shadow:0 8px 22px rgba(20,29,24,.22),0 2px 5px rgba(20,29,24,.12)!important;
+ font-size:clamp(17px,4.2vw,21px)!important;
+ line-height:1.22!important;
+ font-weight:800!important;
+ letter-spacing:-.25px;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ transform-origin:center;
+}
+#notice[hidden]{display:none!important}
+#notice.noticeSage{
+ background:#e8efea!important;
+ color:#365747!important;
+}
+#notice.noticeBerry{
+ background:#f4eaed!important;
+ color:#76505d!important;
+}
+#notice.noticePulse{
+ animation:noticeEnterPulse 620ms cubic-bezier(.2,.8,.25,1) both;
+}
+#notice.noticeExit{
+ animation:noticeExitUp 340ms cubic-bezier(.4,0,.7,.2) both;
+}
+@keyframes noticeEnterPulse{
+ 0%{opacity:0;transform:translateY(-13px) scale(.94)}
+ 55%{opacity:1;transform:translateY(0) scale(1.035)}
+ 75%{transform:translateY(0) scale(.99)}
+ 100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes noticeExitUp{
+ 0%{opacity:1;transform:translateY(0) scale(1)}
+ 100%{opacity:0;transform:translateY(-12px) scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){
+ #notice.noticePulse,#notice.noticeExit{animation:none!important}
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
 <p id="loginError" role="alert"></p><button id="loginButton" class="primary" type="submit">Войти</button></form>
-</div></section><div id="app"><header><div><h1>Моя домашняя аптека</h1><small id="status">Загрузка…</small></div><button id="refresh" aria-label="Обновить">↻</button></header><div id="filters" style="display:flex;gap:8px;padding:6px 12px;background:white"><select id="cityFilter" aria-label="Город" style="flex:1;min-width:0;padding:8px;border:1px solid #ccc;border-radius:8px"></select><select id="districtFilter" aria-label="Район" style="flex:2;min-width:0;padding:8px;border:1px solid #ccc;border-radius:8px"></select></div><main id="stage"><div id="map"></div><div class="legend" id="markerLegend" aria-label="Фильтр аптек по состоянию бокса">
+</div></section><div id="app"><header><div class="headerIdentity"><h1>Моя домашняя аптека</h1><small id="status">Загрузка…</small></div><button id="refresh" aria-label="Обновить">↻</button><div id="notice" role="status" aria-live="polite" hidden></div></header><div id="filters" style="display:flex;gap:8px;padding:6px 12px;background:white"><select id="cityFilter" aria-label="Город" style="flex:1;min-width:0;padding:8px;border:1px solid #ccc;border-radius:8px"></select><select id="districtFilter" aria-label="Район" style="flex:2;min-width:0;padding:8px;border:1px solid #ccc;border-radius:8px"></select></div><main id="stage"><div id="map"></div><div class="legend" id="markerLegend" aria-label="Фильтр аптек по состоянию бокса">
 <button type="button" class="legend-filter" data-filter="green" aria-pressed="true"><i class="legend-dot" style="background:#21854c"></i><span>До 10 дней</span></button>
 <button type="button" class="legend-filter" data-filter="yellow" aria-pressed="true"><i class="legend-dot" style="background:#bc7500"></i><span>10–24</span></button>
 <button type="button" class="legend-filter" data-filter="red" aria-pressed="true"><i class="legend-dot" style="background:#c33"></i><span>От 25 / пустой</span></button>
@@ -851,7 +1150,26 @@ function updateFilters(){const cities=[...new Set(['Минск',...pharmacies.ma
 function updateStatus(){$('status').textContent=(cityFilter||'Все города')+' · '+visiblePharmacies().length+' аптек';}
 function applyFilters(){current=null;$('detail').hidden=true;updateFilters();updateStatus();markers(true);switchTab(tab);}
 $('cityFilter').onchange=()=>{cityFilter=$('cityFilter').value;districtFilter='';applyFilters()};$('districtFilter').onchange=()=>{districtFilter=$('districtFilter').value;applyFilters()};updateFilters();syncOverlayLayout();
-function text(parent,tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;parent.append(e);return e}function button(parent,s,fn,cls){const b=text(parent,'button',s,cls);b.onclick=fn;return b}function notice(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,4500)}async function get(path){let all=[];for(let offset=0;;offset+=500){const r=await fetch(base+'/rest/v1/'+path+'&limit=500&offset='+offset,{headers:{apikey:key}});if(!r.ok)throw Error('HTTP '+r.status);const rows=await r.json();all.push(...rows);if(rows.length<500)return all;}}
+function text(parent,tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;parent.append(e);return e}function button(parent,s,fn,cls){const b=text(parent,'button',s,cls);b.onclick=fn;return b}function notice(s){
+ const el=$('notice');
+ const msg=String(s||'');
+ const negative=/(переполн|заполнен|ошиб|не удалось|не удалось|нет координат|недоступ|проблем|неверн|не成功)/i.test(msg);
+ el.textContent=msg;
+ el.classList.remove('noticeSage','noticeBerry','noticePulse','noticeExit');
+ el.classList.add(negative?'noticeBerry':'noticeSage');
+ el.hidden=false;
+ void el.offsetWidth;
+ el.classList.add('noticePulse');
+ clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>{
+  el.classList.remove('noticePulse');
+  el.classList.add('noticeExit');
+  setTimeout(()=>{
+   el.hidden=true;
+   el.classList.remove('noticeExit','noticeSage','noticeBerry');
+  },360);
+ },4200);
+}async function get(path){let all=[];for(let offset=0;;offset+=500){const r=await fetch(base+'/rest/v1/'+path+'&limit=500&offset='+offset,{headers:{apikey:key}});if(!r.ok)throw Error('HTTP '+r.status);const rows=await r.json();all.push(...rows);if(rows.length<500)return all;}}
 const history=p=>visits.filter(v=>v.pharmacy_id===p.id);
 const labels={refilled:'Пополнен',enough:'Визиток достаточно',empty:'Бокс пуст',damaged:'Есть проблема',missing:'Есть проблема'};
 function activeProblem(p){
@@ -1023,7 +1341,9 @@ syncViewport();window.addEventListener('resize',syncViewport);if(window.visualVi
 function visitForm(p){
  if(saving)return;
  const el=$('detail');
- const keepTab=tab!=='map';
+ const sourceTab=tab;
+ const routeSnapshot=[...selected];
+ const keepTab=sourceTab!=='map';
  el.classList.remove('swipeLeaving','swipeDragging');
  el.classList.add('swipeDismiss');
  el._swipeClose=closePharmacyCard;
@@ -1088,6 +1408,11 @@ function visitForm(p){
    if(selectedStatus==='refilled'||selectedStatus==='enough')serviceThanks();
    else notice('Посещение сохранено');
    await load();
+   // A visit changes pharmacy status, not route membership.
+   selected=routeSnapshot.filter(id=>pharmacies.some(ph=>ph.id===id));
+   tab=sourceTab;
+   markers();
+   if(tab!=='map')panel();
    const refreshed=pharmacies.find(x=>x.id===p.id);
    if(refreshed)show(refreshed,false,keepTab);
   }catch(e){
