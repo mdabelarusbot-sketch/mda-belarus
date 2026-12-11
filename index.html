@@ -472,6 +472,21 @@ body.detailInputFocused #markerLegend{display:none!important}
   margin:0!important;
 }
 
+
+/* Swipe-dismiss animation: only horizontal card movement; keep vertical scrolling native. */
+#detail.swipeDismiss{
+  touch-action:pan-y!important;
+  will-change:transform,opacity;
+  transition:transform 220ms cubic-bezier(.2,.75,.25,1),opacity 220ms ease!important;
+}
+#detail.swipeDismiss.swipeDragging{
+  transition:none!important;
+  user-select:none;
+}
+#detail.swipeDismiss.swipeLeaving{
+  pointer-events:none!important;
+}
+
 </style></head><body><section id="loginScreen" hidden aria-label="Вход в приложение"><div id="loginCard">
 <h2>Моя домашняя аптека</h2><p class="loginSub" id="loginSub">Проверяем сохранённый вход…</p>
 <form id="loginForm" hidden><label for="loginCode">Код доступа</label><input id="loginCode" type="password" autocomplete="current-password" required>
@@ -482,7 +497,62 @@ body.detailInputFocused #markerLegend{display:none!important}
 <button type="button" class="legend-filter" data-filter="red" aria-pressed="true"><i class="legend-dot" style="background:#c33"></i><span>От 25 / пустой</span></button>
 <button type="button" class="legend-filter" data-filter="noHistory" aria-pressed="true"><i class="legend-dot" style="background:#77838b"></i><span>Нет истории</span></button>
 <button type="button" class="legend-filter" data-filter="replacement" aria-pressed="true"><i class="crossLegend">×</i><span>Есть проблема</span></button>
-</div><button id="locate" aria-label="Моё местоположение">⌖</button><button id="overdue" style="position:absolute;z-index:400;bottom:30px;left:12px;background:white;box-shadow:0 2px 12px #0003">Давно не посещались</button><div id="detail" hidden></div><div id="panel" hidden></div><div id="notice" hidden role="status"></div></main><nav><button data-tab="map" class="active"><span>⌖</span>Карта</button><button data-tab="list"><span>☰</span>Аптеки</button><button data-tab="route"><span>↝</span><b id="routeLabel">Маршрут</b></button></nav></div><div id="visitOverlay" hidden></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+</div><button id="locate" aria-label="Моё местоположение">⌖</button><button id="overdue" style="position:absolute;z-index:400;bottom:30px;left:12px;background:white;box-shadow:0 2px 12px #0003">Давно не посещались</button><div id="detail" hidden></div><div id="panel" hidden></div><div id="notice" hidden role="status"></div></main><nav><button data-tab="map" class="active"><span>⌖</span>Карта</button><button data-tab="list"><span>☰</span>Аптеки</button><button data-tab="route"><span>↝</span><b id="routeLabel">Маршрут</b></button></nav></div><div id="visitOverlay" hidden></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+/* Horizontal swipe-to-dismiss for pharmacy info cards only. Vertical scrolling is untouched. */
+(()=>{
+ const el=$('detail');
+ let startX=0,startY=0,lastX=0,lastY=0,pointerId=null,tracking=false,dragging=false;
+ const threshold=76;
+ const reset=()=>{
+  tracking=false;dragging=false;pointerId=null;
+  el.classList.remove('swipeDragging');
+  el.style.transform='';
+  el.style.opacity='';
+ };
+ el.addEventListener('pointerdown',e=>{
+  if(!el.classList.contains('swipeDismiss')||el.hidden||e.pointerType==='mouse')return;
+  if(e.target.closest('button,input,textarea,select,a,[contenteditable="true"]'))return;
+  startX=lastX=e.clientX;startY=lastY=e.clientY;
+  pointerId=e.pointerId;tracking=true;dragging=false;
+ },{passive:true});
+ el.addEventListener('pointermove',e=>{
+  if(!tracking||e.pointerId!==pointerId)return;
+  lastX=e.clientX;lastY=e.clientY;
+  const dx=lastX-startX,dy=lastY-startY;
+  if(!dragging){
+   if(Math.abs(dy)>Math.abs(dx)*1.15&&Math.abs(dy)>8){reset();return;}
+   if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.25)dragging=true;
+  }
+  if(dragging){
+   el.classList.add('swipeDragging');
+   el.style.transform=`translate3d(${dx}px,0,0)`;
+   el.style.opacity=String(Math.max(.45,1-Math.abs(dx)/520));
+  }
+ },{passive:true});
+ const finish=e=>{
+  if(!tracking||(e&&e.pointerId!==pointerId))return;
+  const dx=lastX-startX,dy=lastY-startY;
+  const dismiss=dragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.35;
+  tracking=false;pointerId=null;
+  if(dismiss){
+   el.classList.remove('swipeDragging');
+   el.classList.add('swipeLeaving');
+   const direction=dx>0?1:-1;
+   el.style.transform=`translate3d(${direction*110}vw,0,0)`;
+   el.style.opacity='0';
+   setTimeout(closePharmacyCard,220);
+  }else{
+   el.classList.remove('swipeDragging');
+   el.style.transform='';
+   el.style.opacity='';
+  }
+  dragging=false;
+ };
+ el.addEventListener('pointerup',finish,{passive:true});
+ el.addEventListener('pointercancel',()=>{if(tracking)reset()},{passive:true});
+})();
+
+</script><script>
 const base='https://muthkdifrmrstjc woxhj.supabase.co'.replace(' ','');
 const key='sb_publishable_dSxySMPxsn2Q23bmY205Og_FlrzH4FJ';
 const $=id=>document.getElementById(id);let pharmacies=[],visits=[],selected=[],current=null,tab='map',position=null,noticeTimer;const map=L.map('map').setView([53.90,27.566],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);const layer=L.layerGroup().addTo(map);let me;
@@ -594,17 +664,27 @@ function issueState(p){
   :'Есть проблема';
 }
 function valid(p){return p.latitude!=null&&p.longitude!=null}function coords(p){return p.latitude+','+p.longitude}function toggle(p){if(selected.includes(p.id))selected=selected.filter(x=>x!==p.id);else if(selected.length<15&&valid(p))selected.push(p.id);else return notice('Можно выбрать до 15 аптек с координатами');markers();if(tab==='route'||tab==='list')panel();else if(current)show(current)}
+function closePharmacyCard(){
+ const el=$('detail');
+ current=null;
+ el.classList.remove('swipeLeaving','swipeDragging');
+ el.style.transform='';
+ el.style.opacity='';
+ el.hidden=true;
+ $('overdue').hidden=tab!=='map';
+ syncOverlayLayout();
+}
 function show(p,center=false,keepTab=false){
  if(!visiblePharmacies().some(x=>x.id===p.id)){
   cityFilter=p.city||'';districtFilter=p.district||'';updateFilters();updateStatus();markers();
  }
  current=p;
  if(!keepTab&&tab!=='map')switchTab('map',false);
- const el=$('detail');closeVisitOverlay();el.classList.remove('editing');el.hidden=false;
+ const el=$('detail');closeVisitOverlay();el.classList.remove('editing','visitMode','swipeLeaving','swipeDragging');el.classList.add('swipeDismiss');el.style.transform='';el.style.opacity='';el.hidden=false;
  $('overdue').hidden=tab!=='map';el.replaceChildren();
  const top=text(el,'div','','detailHeader');
  text(top,'small','ПР '+p.pr_number+' · '+p.name);
- button(top,'×',()=>{current=null;el.hidden=true;$('overdue').hidden=tab!=='map'},'close').setAttribute('aria-label','Закрыть');
+ button(top,'×',closePharmacyCard,'close').setAttribute('aria-label','Закрыть');
  const body=text(el,'div','','detailScroll');
  text(body,'h2',p.address);
  // Show pharmacy notes immediately below the address, before the current box status.
@@ -647,7 +727,7 @@ syncViewport();window.addEventListener('resize',syncViewport);if(window.visualVi
 
 function visitForm(p){
  if(saving)return;
- const el=$('detail');
+ const el=$('detail');el.classList.remove('swipeDismiss','swipeDragging','swipeLeaving');el.style.transform='';el.style.opacity='';
  const keepTab=tab==='list';
  closeVisitOverlay();
  el.classList.remove('editing');
@@ -748,7 +828,7 @@ function visitForm(p){
 
 function resolutionForm(p){
  if(saving)return;
- const el=$('detail');
+ const el=$('detail');el.classList.remove('swipeDismiss','swipeDragging','swipeLeaving');el.style.transform='';el.style.opacity='';
  const keepTab=tab==='list';
  closeVisitOverlay();
  el.classList.remove('editing');
